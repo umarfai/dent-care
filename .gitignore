@@ -1,0 +1,46 @@
+# зависимости
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+
+# сборка Next.js
+.next/
+out/
+build/
+dist/
+
+# тесты Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+coverage/
+
+# секреты (пример хранится в .env.example)
+.env
+.env*.local
+!.env.example
+
+# логи
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# системные и редакторы
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# локальные настройки Claude Code
+.claude/settings.local.json
