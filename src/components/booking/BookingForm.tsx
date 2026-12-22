@@ -6,7 +6,7 @@ import { CircleCheck, LoaderCircle } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { Controller, useForm } from "react-hook-form"
 
-import { submitBooking } from "@/app/actions/booking"
+import { type BookingResult, submitBooking } from "@/app/actions/booking"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -36,7 +36,7 @@ export function BookingForm({ services, defaultService = "" }: BookingFormProps)
   const t = useTranslations("booking")
   const locale = useLocale() as Locale
   const id = useId()
-  const [result, setResult] = useState<"success" | "failed" | null>(null)
+  const [result, setResult] = useState<BookingResult | null>(null)
   const successRef = useRef<HTMLDivElement>(null)
 
   const {
@@ -59,8 +59,7 @@ export function BookingForm({ services, defaultService = "" }: BookingFormProps)
     setResult(null)
     try {
       // Отправляем значения как введены: сервер проверяет их сам той же схемой.
-      const saved = await submitBooking(getValues(), locale)
-      setResult(saved ? "success" : "failed")
+      setResult(await submitBooking(getValues(), locale))
     } catch {
       // Нет сети или сервер не ответил.
       setResult("failed")
@@ -208,9 +207,9 @@ export function BookingForm({ services, defaultService = "" }: BookingFormProps)
         {errorText("consent")}
       </div>
 
-      {result === "failed" ? (
+      {result ? (
         <p role="alert" className="rounded-md bg-destructive/10 p-4 text-sm">
-          {t.rich("failed", { phone: phoneLink })}
+          {t.rich(result, { phone: phoneLink })}
         </p>
       ) : null}
 
