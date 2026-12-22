@@ -17,6 +17,7 @@
    Вписать домен в SITE_URL на Vercel. В dentistJsonLd (src/lib/seo.ts) добавить настоящие соцсети (sameAs) и, если есть реальные отзывы, рейтинг.
    Обновить картинки для соцсетей public/images/og/, если изменится название или город.
 6. Финальная проверка: запись, админка, календарь, кабинет, Lighthouse.
+   Исправить замечания Lighthouse из docs/tasks/README.md (списки dl/dt/dd).
 7. Шаги для пользователя: Google Business Profile, карты, Search Console.
 
 ## Критерии готовности
