@@ -3,13 +3,22 @@ import createMiddleware from "next-intl/middleware"
 
 import { routing } from "./i18n/routing"
 import { adminProxy } from "./lib/admin-proxy"
+import { refreshSession } from "./lib/session-proxy"
 
 // Перенаправляет "/" на "/ru" (или "/kk") и запоминает выбранный язык.
 const localeProxy = createMiddleware(routing)
 
-export default function proxy(request: NextRequest) {
+const cabinetPath = new RegExp(`^/(${routing.locales.join("|")})/cabinet/?$`)
+
+export default async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl
   // Админка только на русском, языка в адресе нет.
-  return /^\/admin(\/|$)/.test(request.nextUrl.pathname) ? adminProxy(request) : localeProxy(request)
+  if (/^\/admin(\/|$)/.test(pathname)) return adminProxy(request)
+  if (cabinetPath.test(pathname)) {
+    const { finish } = await refreshSession("patient", request)
+    return finish(localeProxy(request))
+  }
+  return localeProxy(request)
 }
 
 export const config = {

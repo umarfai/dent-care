@@ -1,7 +1,7 @@
 // Поддельный вход Supabase. Ничего не хранит: всё нужное записано в самом токене.
 import { createHash } from "node:crypto"
 
-import { adminCode, adminEmail, adminPassword, expiringAdminEmail, newAdminEmail, patientEmail } from "./config.mjs"
+import { adminCode, adminEmail, adminPassword, emailCode, expiringAdminEmail, newAdminEmail, patientEmail } from "./config.mjs"
 
 const factorId = "00000000-0000-4000-9000-000000000001"
 const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url")
@@ -20,17 +20,17 @@ const userOf = (email) => {
   }
 }
 
-// aal2 - вход подтверждён вторым фактором.
-export const makeSession = (email, aal, lifetime = 3600) => {
+// aal2 - вход подтверждён вторым фактором. method: password или otp (код из письма).
+export const makeSession = (email, aal, lifetime = 3600, method = "password") => {
   const user = userOf(email)
   const exp = now() + lifetime
-  const payload = { sub: user.id, email, aal, exp, iat: now(), role: "authenticated", session_id: "test" }
+  const payload = { sub: user.id, email, aal, exp, iat: now(), role: "authenticated", session_id: "test", amr: [{ method, timestamp: now() }] }
   return {
     access_token: `${encode({ alg: "HS256", typ: "JWT" })}.${encode(payload)}.${encode("test")}`,
     token_type: "bearer",
     expires_in: lifetime,
     expires_at: exp,
-    refresh_token: `${email}|${aal}`,
+    refresh_token: `${email}|${aal}|3600|${method}`,
     user,
   }
 }
@@ -54,12 +54,21 @@ export const authRoute = (request, body) => {
   const wrong = [400, { error_code: "invalid_credentials", msg: "Invalid" }]
 
   if (route === "POST /token" && searchParams.get("grant_type") === "refresh_token") {
-    return [200, makeSession(...body.refresh_token.split("|"))]
+    const [email, aal, lifetime, method] = body.refresh_token.split("|")
+    return [200, makeSession(email, aal, Number(lifetime), method)]
   }
   if (route === "POST /token") {
     const known = [adminEmail, newAdminEmail, expiringAdminEmail, patientEmail].includes(body.email)
     return known && body.password === adminPassword ? [200, makeSession(body.email, "aal1")] : wrong
   }
+
+  if (route === "POST /otp") return [200, {}]
+  if (route === "POST /verify") {
+    if (body.token !== emailCode) return [403, { error_code: "otp_expired", msg: "Token has expired or is invalid" }]
+    return [200, makeSession(body.email, "aal1", 3600, "otp")]
+  }
+  // Библиотека перед удалением сама запрашивает пользователя.
+  if (/^(GET|DELETE) \/admin\/users\//.test(route)) return [200, { id: pathname.split("/").at(-1) }]
 
   const user = userFromRequest(request)
   if (!user) return [403, { error_code: "bad_jwt", msg: "Invalid token" }]

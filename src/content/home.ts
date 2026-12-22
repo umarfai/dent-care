@@ -72,17 +72,36 @@ export const advantages: { icon: LucideIcon; title: Localized; text: Localized }
   },
 ]
 
-// Примеры работ "до/после". Сейчас - иллюстрации-заглушки.
-export const cases: { before: string; after: string; title: Localized }[] = [
+// Примеры "до/после". Фото настоящие, но это не работы клиники: взяты с Wikimedia Commons по лицензии CC BY-SA,
+// она требует указать автора и то, что снимок обрезан. Заменить на фото своих пациентов с их письменного согласия
+// и тогда убрать credit: подпись «для примера» исчезнет сама.
+export const cases: {
+  before: string
+  after: string
+  title: Localized
+  credit?: { author: string; href: string; license: string; licenseHref: string }
+}[] = [
   {
-    before: "/images/cases/whitening-before.svg",
-    after: "/images/cases/whitening-after.svg",
-    title: { ru: "Отбеливание, 1 визит", kk: "Ағарту, 1 келу" },
+    before: "/images/cases/veneers-before.jpg",
+    after: "/images/cases/veneers-after.jpg",
+    title: { ru: "Виниры", kk: "Винирлер" },
+    credit: {
+      author: "Yvul",
+      href: "https://commons.wikimedia.org/wiki/File:Faccette_estetiche_confronto_prima_e_dopo.jpg",
+      license: "CC BY-SA 4.0",
+      licenseHref: "https://creativecommons.org/licenses/by-sa/4.0/",
+    },
   },
   {
-    before: "/images/cases/veneers-before.svg",
-    after: "/images/cases/veneers-after.svg",
-    title: { ru: "Виниры, 3 визита", kk: "Винирлер, 3 келу" },
+    before: "/images/cases/braces-before.jpg",
+    after: "/images/cases/braces-after.jpg",
+    title: { ru: "Исправление прикуса", kk: "Тістемді түзету" },
+    credit: {
+      author: "Jeffrey Dorfman",
+      href: "https://commons.wikimedia.org/wiki/File:Before_and_After_Photos_following_Orthodontic_Treatment_-_Teeth_Braces.jpg",
+      license: "CC BY-SA 3.0",
+      licenseHref: "https://creativecommons.org/licenses/by-sa/3.0/",
+    },
   },
 ]
 

@@ -49,6 +49,15 @@ export function ServiceEditor({ slug, initial, photoUrl }: ServiceEditorProps) {
         onChange={(duration) => set({ duration })}
         maxLength={100}
       />
+      <NumberField
+        label={text.minutes}
+        hint={text.minutesHint}
+        value={fields.minutes}
+        onChange={(minutes) => set({ minutes })}
+        min={10}
+        max={480}
+        step={5}
+      />
       <LocalizedField
         label={text.about}
         value={fields.about}

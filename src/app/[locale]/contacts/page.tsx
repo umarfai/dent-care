@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { getLocale, getTranslations } from "next-intl/server"
 
 import { Container } from "@/components/layout/Container"
+import { SocialLinks } from "@/components/layout/SocialLinks"
 import { BookingSection } from "@/components/sections/BookingSection"
 import { Contacts } from "@/components/sections/Contacts"
 import { PageHeader } from "@/components/sections/PageHeader"
@@ -35,30 +36,17 @@ export default async function ContactsPage() {
           <h2 id="write-title" className="text-2xl font-bold tracking-tight md:text-3xl">
             {t("write")}
           </h2>
-          <ul className="mt-5 flex flex-wrap gap-3">
-            {clinic.socials.map((social) => (
-              <li key={social.name}>
-                <a
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={cn(buttonVariants({ variant: "outline" }))}
-                >
-                  {social.name}
-                </a>
-              </li>
-            ))}
-            <li>
-              <a
-                href={`mailto:${clinic.email}`}
-                aria-label={`${t("email")}: ${clinic.email}`}
-                className={cn(buttonVariants({ variant: "outline" }))}
-              >
-                <Mail aria-hidden="true" />
-                {clinic.email}
-              </a>
-            </li>
-          </ul>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <SocialLinks socials={clinic.socials} />
+            <a
+              href={`mailto:${clinic.email}`}
+              aria-label={`${t("email")}: ${clinic.email}`}
+              className={cn(buttonVariants({ variant: "outline" }))}
+            >
+              <Mail aria-hidden="true" />
+              {clinic.email}
+            </a>
+          </div>
         </Container>
       </section>
     </>

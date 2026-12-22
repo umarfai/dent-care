@@ -1,13 +1,14 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react"
 import { getLocale, getTranslations } from "next-intl/server"
 
-import { clinicName, navigation, privacyHref } from "@/content/clinic"
+import { cabinetHref, clinicName, navigation, privacyHref } from "@/content/clinic"
 import { Link } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
 import { getContent } from "@/lib/content"
 
 import { Container } from "./Container"
 import { Logo } from "./Logo"
+import { SocialLinks } from "./SocialLinks"
 
 const linkClass =
   "inline-flex min-h-11 items-center gap-2 rounded-md outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -27,20 +28,7 @@ export async function Footer() {
             <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
               {t("footer.socials")}
             </h2>
-            <ul className="flex flex-wrap gap-2">
-              {clinic.socials.map((social) => (
-                <li key={social.name}>
-                  <a
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center rounded-full border border-border bg-background px-4 text-sm font-semibold outline-none hover:border-primary hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
-                  >
-                    {social.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <SocialLinks socials={clinic.socials} />
           </div>
         </div>
 
@@ -89,6 +77,11 @@ export async function Footer() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href={cabinetHref} className={linkClass}>
+                {t("nav.cabinet")}
+              </Link>
+            </li>
           </ul>
         </nav>
       </Container>

@@ -4,7 +4,7 @@ import { bookingTimes } from "@/content/booking"
 
 import seed from "../supabase/seed/content.json"
 
-import { messages, stubMap } from "./helpers"
+import { messages, openBookingForm, pickOption, randomDigits } from "./helpers"
 import { failingName, hangingName, limitedIp, mockUrl, testChatId } from "./mocks/config.mjs"
 
 const t = messages.ru.booking
@@ -13,9 +13,6 @@ type Requests = {
   bookings: Record<string, string | null>[]
   messages: { chat_id: string; text: string }[]
 }
-
-// Тесты идут одновременно, поэтому у каждой заявки свой номер: по нему её и находим.
-const randomDigits = () => `701${Math.floor(Math.random() * 1e7).toString().padStart(7, "0")}`
 
 const findRequests = async (request: APIRequestContext, digits: string) => {
   const all: Requests = await (await request.get(`${mockUrl}/requests`)).json()
@@ -26,13 +23,9 @@ const findRequests = async (request: APIRequestContext, digits: string) => {
 }
 
 const openForm = async (page: Page, isMobile: boolean) => {
-  await stubMap(page)
-  await page.goto("/ru/prices")
-  // На телефоне кнопка в нижней панели, на компьютере - в шапке.
-  const area = isMobile ? page.locator("div.fixed.bottom-0") : page.getByRole("banner")
-  await area.getByRole("link", { name: messages.ru.common.book, exact: true }).click()
-  const form = page.getByRole("dialog", { name: t.title })
-  await expect(form.getByRole("button", { name: t.submit })).toBeVisible()
+  const form = await openBookingForm(page, isMobile)
+  await form.getByText(t.modes.callback, { exact: true }).click()
+  await expect(form.getByLabel(t.time)).toBeVisible()
   return form
 }
 
@@ -73,9 +66,9 @@ test("заявка сохраняется в базе и уходит в Telegra
 
   await fillRequired(form, "Тест <b>", digits)
   await form.getByLabel(t.service).click()
-  await page.getByRole("option", { name: service.title.ru, exact: true }).click()
+  await pickOption(page, service.title.ru)
   await form.getByLabel(t.time).click()
-  await page.getByRole("option", { name: time.label.ru, exact: true }).click()
+  await pickOption(page, time.label.ru)
   await submit(form)
 
   await expect(form.getByText(t.successTitle)).toBeVisible()

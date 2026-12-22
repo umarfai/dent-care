@@ -8,9 +8,10 @@ import { BookingProvider } from "@/components/booking/BookingProvider"
 import { Footer } from "@/components/layout/Footer"
 import { Header } from "@/components/layout/Header"
 import { MobileBar } from "@/components/layout/MobileBar"
+import { ThemeScript } from "@/components/layout/ThemeScript"
 import { clinicName } from "@/content/clinic"
 import { routing } from "@/i18n/routing"
-import { getContent, getServiceOptions } from "@/lib/content"
+import { getContent, getDoctorOptions, getServiceOptions } from "@/lib/content"
 import { manrope } from "@/lib/fonts"
 import { siteUrl } from "@/lib/site"
 
@@ -39,8 +40,9 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
   const { clinic } = await getContent()
 
   return (
-    <html lang={locale} className={`${manrope.variable} h-full antialiased`}>
+    <html lang={locale} className={`${manrope.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="flex min-h-full flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
+        <ThemeScript />
         {/* В браузере переводы нужны только форме записи, остальные тексты уже в готовой странице. */}
         <NextIntlClientProvider messages={{ booking }}>
           <a
@@ -49,7 +51,11 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
           >
             {t("skipToContent")}
           </a>
-          <BookingProvider services={await getServiceOptions(locale)} phone={clinic.phone}>
+          <BookingProvider
+            services={await getServiceOptions(locale)}
+            doctors={await getDoctorOptions(locale)}
+            phone={clinic.phone}
+          >
             <Header />
             <main id="main" className="flex flex-1 flex-col">
               {children}

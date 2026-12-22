@@ -28,6 +28,7 @@ export type Service = ServiceFields & {
 export type Doctor = DoctorFields & { slug: string }
 export type Review = ReviewFields & { id: string }
 export type ServiceOption = { value: string; label: string }
+export type DoctorOption = ServiceOption & { services: string[] }
 export type Clinic = ReturnType<typeof toClinic>
 
 const shortDays: Localized[] = [
@@ -130,6 +131,10 @@ export const getDoctor = async (slug: string) => (await getContent()).doctors.fi
 // Список услуг для формы записи: в браузер уходят только slug и название.
 export const getServiceOptions = async (locale: Locale): Promise<ServiceOption[]> =>
   (await getContent()).services.map(({ slug, title }) => ({ value: slug, label: title[locale] }))
+
+// Врачи для формы записи: список зависит от выбранной услуги.
+export const getDoctorOptions = async (locale: Locale): Promise<DoctorOption[]> =>
+  (await getContent()).doctors.map(({ slug, name, services }) => ({ value: slug, label: name[locale], services }))
 
 // Для generateStaticParams: пустой список Next.js не принимает, поэтому вместо него - несуществующая страница (404).
 export const staticSlugs = (items: { slug: string }[]) =>

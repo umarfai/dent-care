@@ -3,7 +3,7 @@ import { expect, type Page, type Request, test } from "@playwright/test"
 import { bookingsText, loginText, statusLabels } from "@/content/admin"
 
 import { enterCode, enterPassword, forgeSession, signIn, siteUrl } from "./admin-helpers"
-import { collectErrors } from "./helpers"
+import { collectErrors, pickOption } from "./helpers"
 import {
   adminEmail,
   adminPassword,
@@ -117,7 +117,7 @@ test("поиск по телефону и фильтр по статусу", asy
   await expect(card(page, "Болат Тестов")).toBeVisible()
 
   await page.getByLabel(bookingsText.filterStatus, { exact: true }).click()
-  await page.getByRole("option", { name: statusLabels.confirmed }).click()
+  await pickOption(page, statusLabels.confirmed)
   await page.getByRole("button", { name: bookingsText.search }).click()
   await expect(card(page, patientName)).toBeHidden()
   await expect(card(page, "Болат Тестов")).toBeVisible()
@@ -127,7 +127,7 @@ test("поиск по телефону и фильтр по статусу", asy
 const changeBooking = async (page: Page, note: string): Promise<Request> => {
   const booking = card(page, patientName)
   await booking.getByLabel(bookingsText.status).click()
-  await page.getByRole("option", { name: statusLabels.done }).click()
+  await pickOption(page, statusLabels.done)
   await booking.getByLabel(bookingsText.note).fill(note)
   const sent = page.waitForRequest((request) => request.method() === "POST" && Boolean(request.headers()["next-action"]))
   await booking.getByRole("button", { name: bookingsText.save }).click()

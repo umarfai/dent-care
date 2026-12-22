@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { navigation, privacyHref } from "@/content/clinic"
+import { cabinetHref, navigation, privacyHref } from "@/content/clinic"
 import { routing } from "@/i18n/routing"
 
 import seed from "../supabase/seed/content.json"
@@ -13,6 +13,7 @@ const paths = [
   ...seed.services.map(({ slug }) => `/services/${slug}`),
   ...seed.doctors.map(({ slug }) => `/doctors/${slug}`),
   privacyHref,
+  cabinetHref,
 ]
 
 for (const locale of routing.locales) {

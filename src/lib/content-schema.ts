@@ -57,6 +57,8 @@ export const serviceSchema = z.object({
   title: localized(100),
   short: localized(300),
   duration: localized(100),
+  // Сколько времени занимает приём в календаре. duration - текст для посетителей.
+  minutes: z.number().int().min(10).max(480).multipleOf(5),
   about: localized(3000),
   photo,
   steps: z.array(z.object({ title: localized(1000), text: localized(1000) })).max(maxItems),
@@ -93,7 +95,7 @@ export const reviewSchema = z.object({
   text: localized(2000),
 })
 
-const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+export const timeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)
 
 export const clinicSchema = z.object({
   phone: z
@@ -104,7 +106,7 @@ export const clinicSchema = z.object({
   email: z.email().max(200),
   city: localized(100),
   address: localized(300),
-  schedule: z.array(z.object({ weekdays: z.array(z.enum(weekdays)).min(1).max(7), opens: time, closes: time })).max(7),
+  schedule: z.array(z.object({ weekdays: z.array(z.enum(weekdays)).min(1).max(7), opens: timeSchema, closes: timeSchema })).max(7),
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
   socials: z.array(z.object({ name: text(50), href: z.url({ protocol: /^https$/ }).max(300) })).max(10),

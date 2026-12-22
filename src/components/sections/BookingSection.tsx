@@ -5,7 +5,7 @@ import { BookingForm } from "@/components/booking/BookingForm"
 import { Container } from "@/components/layout/Container"
 import { buttonVariants } from "@/components/ui/button"
 import type { Locale } from "@/i18n/routing"
-import { getContent, getServiceOptions } from "@/lib/content"
+import { getContent, getDoctorOptions, getServiceOptions } from "@/lib/content"
 import { cn } from "@/lib/utils"
 
 // Блок с формой записи прямо на странице.
@@ -28,7 +28,11 @@ export async function BookingSection() {
           </a>
         </div>
         <div className="relative overflow-hidden rounded-3xl bg-card p-6 shadow-lifted md:p-8">
-          <BookingForm services={await getServiceOptions(locale)} phone={clinic.phone} />
+          <BookingForm
+            services={await getServiceOptions(locale)}
+            doctors={await getDoctorOptions(locale)}
+            phone={clinic.phone}
+          />
         </div>
       </Container>
     </section>

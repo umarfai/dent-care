@@ -28,6 +28,7 @@ type EditFormProps = {
   save: () => Promise<SaveResult>
   onSaved?: () => void
   label?: string
+  messages?: Record<SaveResult, string>
   children: ReactNode
 }
 
@@ -38,7 +39,7 @@ export const openPage = (path: string) => window.location.assign(path)
 // Пока фото загружается, сохранять форму нельзя: в базу попало бы прежнее фото.
 const UploadingContext = createContext<(uploading: boolean) => void>(() => {})
 
-export function EditForm({ save, onSaved, label, children }: EditFormProps) {
+export function EditForm({ save, onSaved, label, messages = text.results, children }: EditFormProps) {
   const [result, setResult] = useState<SaveResult | null>(null)
   const [uploading, setUploading] = useState(false)
   const [pending, startTransition] = useTransition()
@@ -61,11 +62,11 @@ export function EditForm({ save, onSaved, label, children }: EditFormProps) {
           <Button type="submit" disabled={pending || uploading}>
             {pending ? text.saving : text.save}
           </Button>
-          {result === "saved" ? <p role="status">{text.results.saved}</p> : null}
+          {result === "saved" ? <p role="status">{messages.saved}</p> : null}
         </div>
         {result && result !== "saved" ? (
           <p role="alert" className="rounded-md bg-destructive/10 p-4 text-sm">
-            {text.results[result]}
+            {messages[result]}
           </p>
         ) : null}
       </fieldset>

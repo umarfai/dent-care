@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server"
+import type { ReactNode } from "react"
 
 import { Container } from "@/components/layout/Container"
 import { cases } from "@/content/home"
@@ -7,6 +8,12 @@ import type { Locale } from "@/i18n/routing"
 import { CompareSlider } from "./CompareSlider"
 import { Reveal } from "./Reveal"
 import { SectionHeading } from "./SectionHeading"
+
+const creditLink = (href: string | undefined, text: ReactNode) => (
+  <a href={href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+    {text}
+  </a>
+)
 
 export async function BeforeAfter() {
   const t = await getTranslations("home.beforeAfter")
@@ -33,7 +40,19 @@ export async function BeforeAfter() {
                       afterLabel={t("after")}
                       sliderLabel={t("sliderLabel", { title })}
                     />
-                    <figcaption className="font-semibold">{title}</figcaption>
+                    <figcaption>
+                      <span className="font-semibold">{title}</span>
+                      {item.credit ? (
+                        <span className="block text-sm text-muted-foreground">
+                          {t.rich("credit", {
+                            author: item.credit.author,
+                            license: item.credit.license,
+                            source: (chunks) => creditLink(item.credit?.href, chunks),
+                            terms: (chunks) => creditLink(item.credit?.licenseHref, chunks),
+                          })}
+                        </span>
+                      ) : null}
+                    </figcaption>
                   </figure>
                 </Reveal>
               </li>

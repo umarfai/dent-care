@@ -15,6 +15,9 @@ export type AdminBooking = {
   phone: string
   service: string
   preferredTime: string
+  // Пусто у заявки «перезвоните мне».
+  doctor: string
+  startsAt: string
   locale: string
   status: BookingStatus
   note: string
@@ -29,6 +32,8 @@ type Row = {
   phone: string
   service: string | null
   preferred_time: string | null
+  doctor: string | null
+  starts_at: string | null
   locale: string
   status: BookingStatus
   note: string
@@ -46,7 +51,7 @@ export const listBookings = async (
   { status, from, to, phone, before }: z.output<typeof bookingFiltersSchema>
 ): Promise<BookingPage> => {
   // Названия берём прямо из базы: у старой заявки услуга могла быть уже скрыта на сайте.
-  const [{ data, error }, services] = await Promise.all([
+  const [{ data, error }, services, doctors] = await Promise.all([
     supabase.rpc("list_bookings", {
       p_status: status || null,
       p_from: from || null,
@@ -58,11 +63,13 @@ export const listBookings = async (
       p_limit: pageSize + 1,
     }),
     supabase.from("services").select("slug, title"),
+    supabase.from("doctors").select("slug, name"),
   ])
   if (error) throw new Error(`Заявки не загружены, код ошибки: ${error.code || "нет"}`)
 
   const rows = data as Row[]
   const titles = new Map(services.data?.map(({ slug, title }) => [slug, (title as Localized).ru]))
+  const names = new Map(doctors.data?.map(({ slug, name }) => [slug, (name as Localized).ru]))
   return {
     hasMore: rows.length > pageSize,
     bookings: rows.slice(0, pageSize).map((row) => ({
@@ -72,6 +79,8 @@ export const listBookings = async (
       phone: row.phone,
       service: row.service ? (titles.get(row.service) ?? row.service) : "",
       preferredTime: row.preferred_time ?? "",
+      doctor: row.doctor ? (names.get(row.doctor) ?? row.doctor) : "",
+      startsAt: row.starts_at ?? "",
       locale: row.locale,
       status: row.status,
       note: row.note,

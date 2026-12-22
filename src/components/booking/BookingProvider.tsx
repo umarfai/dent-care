@@ -15,13 +15,15 @@ import {
 } from "@/components/ui/dialog"
 import { bookingHref } from "@/content/clinic"
 import { useRouter } from "@/i18n/navigation"
-import type { Clinic, ServiceOption } from "@/lib/content"
+import type { Clinic, DoctorOption, ServiceOption } from "@/lib/content"
+
+import type { BookingContact } from "./BookingForm"
 
 type BookingFormComponent = typeof import("./BookingForm").BookingForm
 
 type Booking = {
-  // Открывает окно записи. Можно передать slug услуги, чтобы она была уже выбрана.
-  open: (service?: string) => void
+  // Открывает окно записи. Можно передать slug услуги, а также имя и телефон: они будут уже заполнены.
+  open: (service?: string, contact?: BookingContact) => void
   // Загружает форму заранее, например когда на кнопку навели мышь.
   preload: () => Promise<void>
 }
@@ -36,18 +38,20 @@ export const useBooking = () => {
 
 type BookingProviderProps = {
   services: ServiceOption[]
+  doctors: DoctorOption[]
   phone: Clinic["phone"]
   children: React.ReactNode
 }
 
 // Одно окно записи на весь сайт: его открывает любая кнопка BookingButton.
 // Форма тяжёлая, а нужна не всем, поэтому её код загружается отдельно от страницы.
-export function BookingProvider({ services, phone, children }: BookingProviderProps) {
+export function BookingProvider({ services, doctors, phone, children }: BookingProviderProps) {
   const t = useTranslations("booking")
   const router = useRouter()
   const [Form, setForm] = useState<BookingFormComponent | null>(null)
   const [open, setOpen] = useState(false)
   const [service, setService] = useState<string>()
+  const [contact, setContact] = useState<BookingContact>()
 
   const loadForm = async () => {
     const { BookingForm } = await import("./BookingForm")
@@ -56,8 +60,9 @@ export function BookingProvider({ services, phone, children }: BookingProviderPr
   // Ошибку здесь не показываем: при нажатии на кнопку загрузка повторится.
   const preload = () => loadForm().catch(() => {})
 
-  const openBooking = (slug?: string) => {
+  const openBooking = (slug?: string, person?: BookingContact) => {
     setService(slug)
+    setContact(person)
     setOpen(true)
     loadForm().catch(() => {
       // Код формы не загрузился: ведём к форме на главной.
@@ -77,7 +82,7 @@ export function BookingProvider({ services, phone, children }: BookingProviderPr
             <DialogDescription className="group-has-[[role=status]]/booking:hidden">{t("lead")}</DialogDescription>
           </DialogHeader>
           {Form ? (
-            <Form services={services} phone={phone} defaultService={service} />
+            <Form services={services} doctors={doctors} phone={phone} defaultService={service} contact={contact} />
           ) : (
             <div className="flex min-h-96 items-center justify-center">
               <LoaderCircle className="size-8 animate-spin text-brand" aria-hidden="true" />

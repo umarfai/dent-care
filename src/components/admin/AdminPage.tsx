@@ -4,6 +4,7 @@ import { type ReactNode, Suspense } from "react"
 
 import { signOut } from "@/app/actions/admin"
 import { Container } from "@/components/layout/Container"
+import { ThemeToggle } from "@/components/layout/ThemeToggle"
 import { Button } from "@/components/ui/button"
 import { adminSections, adminText, contentText } from "@/content/admin"
 import { type AdminSession, requireAdmin } from "@/lib/admin-auth"
@@ -24,6 +25,7 @@ async function Guarded({ title, children }: AdminPageProps) {
         <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
         <form action={signOut} className="flex flex-wrap items-center gap-3">
           <span className="text-sm break-all text-muted-foreground">{session.email}</span>
+          <ThemeToggle label={adminText.theme} />
           <Button type="submit" variant="outline">
             {adminText.signOut}
           </Button>

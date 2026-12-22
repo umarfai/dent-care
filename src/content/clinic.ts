@@ -13,3 +13,4 @@ export const navigation = [
 // Блок с формой записи на главной. Сюда ведёт кнопка "Записаться", если JavaScript ещё не загрузился.
 export const bookingHref = "/#booking"
 export const privacyHref = "/privacy"
+export const cabinetHref = "/cabinet"

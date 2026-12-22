@@ -14,7 +14,7 @@ export function Logo({ label, className }: LogoProps) {
       href="/"
       aria-label={label}
       className={cn(
-        "inline-flex min-h-11 items-center gap-2 rounded-full font-heading text-xl font-extrabold tracking-tight text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap gap-2 rounded-full font-heading text-xl font-extrabold tracking-tight text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         className
       )}
     >

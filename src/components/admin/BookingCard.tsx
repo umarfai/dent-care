@@ -47,6 +47,8 @@ export function BookingCard({ booking }: { booking: AdminBooking }) {
 
   const details = [
     [text.service, booking.service],
+    [text.appointment, booking.startsAt && dateFormat.format(new Date(booking.startsAt))],
+    [text.doctor, booking.doctor],
     [text.time, booking.preferredTime],
     [text.language, text.languages[booking.locale] ?? booking.locale],
   ].filter(([, value]) => value)
@@ -111,7 +113,7 @@ export function BookingCard({ booking }: { booking: AdminBooking }) {
             {text.save}
           </Button>
           {result === "saved" ? <p role="status">{text.saved}</p> : null}
-          {result === "denied" || result === "failed" ? (
+          {result && result !== "saved" ? (
             <p role="alert" className="text-sm text-destructive">
               {text.errors[result]}
             </p>

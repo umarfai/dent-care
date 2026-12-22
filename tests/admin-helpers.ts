@@ -26,12 +26,19 @@ export const signIn = async (page: Page, email = adminEmail) => {
 }
 
 // Cookie, которую злоумышленник мог бы собрать сам из настоящего токена Supabase.
-export const forgeSession = (context: BrowserContext, email: string, aal: string) =>
+const forgeCookie = (context: BrowserContext, name: string, path: string, session: object) =>
   context.addCookies([
     {
-      name: "dentcare-admin",
-      value: `base64-${Buffer.from(JSON.stringify(makeSession(email, aal))).toString("base64url")}`,
+      name,
+      value: `base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}`,
       domain: "localhost",
-      path: "/admin",
+      path,
     },
   ])
+
+export const forgeSession = (context: BrowserContext, email: string, aal: string) =>
+  forgeCookie(context, "dentcare-admin", "/admin", makeSession(email, aal))
+
+// Вход в кабинет без письма. method: otp - код из письма, password - аккаунт с паролем в обход сайта.
+export const forgePatient = (context: BrowserContext, email: string, method = "otp") =>
+  forgeCookie(context, "dentcare-patient", "/", makeSession(email, "aal1", 3600, method))

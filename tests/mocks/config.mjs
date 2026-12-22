@@ -24,3 +24,7 @@ export const newAdminEmail = "new-admin@example.com"
 export const expiringAdminEmail = "expiring@example.com"
 // Обычный пользователь: пароль верный, но в таблице admins его нет.
 export const patientEmail = "patient@example.com"
+// Код из письма для входа в кабинет: подходит к любой почте.
+export const emailCode = "654321"
+// На эту почту поддельная база больше не присылает коды: лимит исчерпан.
+export const limitedEmail = "limited@example.com"

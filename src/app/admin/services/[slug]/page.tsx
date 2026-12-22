@@ -15,6 +15,7 @@ const newService: ServiceFields = {
   title: empty,
   short: empty,
   duration: empty,
+  minutes: 30,
   about: empty,
   photo: "/images/hero-clinic.svg",
   steps: [],

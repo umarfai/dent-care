@@ -3,14 +3,16 @@ import { createHmac } from "node:crypto"
 import { createServer } from "node:http"
 
 import { authRoute, userFromRequest } from "./auth.mjs"
-import { failingName, hangingName, limitedIp, mockPort, patientEmail, testKey } from "./config.mjs"
+import { addAppointment, appointments, calendarRoute } from "./calendar.mjs"
+import { failingName, hangingName, limitedEmail, limitedIp, mockPort, patientEmail, testKey } from "./config.mjs"
 import { contentRoute, contentWrites } from "./content.mjs"
+import { deletedUsers, patientRoute } from "./patients.mjs"
 
 const bookings = []
 const messages = []
 const updates = []
 const hashOf = (key) => createHmac("sha256", testKey).update(key).digest("hex")
-const limitedHashes = [hashOf(limitedIp), hashOf(`login:${limitedIp}`)]
+const limitedHashes = [hashOf(limitedIp), hashOf(`login:${limitedIp}`), hashOf(`mail:${limitedEmail}`)]
 
 // Заявки, которые видит админка. Список не меняется: тесты идут одновременно.
 const adminBookings = [
@@ -39,16 +41,21 @@ createServer(async (request, response) => {
 
   try {
     // Журнал, который читают тесты.
-    if (route === "GET /requests") return reply(200, { bookings, messages, updates, contentWrites })
+    if (route === "GET /requests") return reply(200, { bookings, messages, updates, contentWrites, appointments, deletedUsers })
 
     const body = await readBody(request)
     if (route === "POST /rest/v1/rpc/take_booking_attempt") return reply(200, !limitedHashes.includes(body.p_ip_hash))
+    if (route.startsWith("DELETE /auth/v1/admin/users/")) deletedUsers.push(pathname.split("/").at(-1))
     if (pathname.startsWith("/auth/v1/")) return reply(...authRoute(request, body))
     // Права здесь намеренно не проверяются: тесты должны поймать пропущенную проверку в самом сайте.
     if (route === "GET /rest/v1/admins") {
       const user = userFromRequest(request)
       return reply(200, user && user.email !== patientEmail ? [{ user_id: user.id }] : [])
     }
+    const patient = patientRoute(request, body, userFromRequest(request), bookings)
+    if (patient) return reply(...patient)
+    const calendar = calendarRoute(request, body)
+    if (calendar) return reply(...calendar)
     if (route === "POST /rest/v1/rpc/list_bookings") {
       const found = adminBookings.filter(
         ({ status, phone }) =>
@@ -64,7 +71,9 @@ createServer(async (request, response) => {
     if (route === "POST /rest/v1/bookings") {
       if (body.name === failingName) return reply(500, { code: "TEST", message: "Сбой для теста" })
       if (body.name === hangingName) return
-      bookings.push(body)
+      const refusal = body.doctor ? addAppointment(body) : null
+      if (refusal) return reply(...refusal)
+      bookings.push({ id: crypto.randomUUID(), status: "new", ...body })
       return reply(201)
     }
     if (/^POST \/telegram\/bot[^/]+\/sendMessage$/.test(route)) {

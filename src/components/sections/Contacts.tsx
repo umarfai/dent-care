@@ -80,7 +80,7 @@ export async function Contacts() {
               title={t("home.contacts.mapTitle")}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              className="block aspect-[4/3] h-full min-h-80 w-full border-0"
+              className="block aspect-[4/3] h-full min-h-80 w-full border-0 dark:hue-rotate-180 dark:invert-[0.9]"
             />
           </Reveal>
         </div>

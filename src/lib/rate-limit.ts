@@ -44,3 +44,11 @@ export const takeLoginAttempt = async (headers: Headers): Promise<boolean> =>
   (await take(`login:${networkOf(clientIp(headers))}`)) ?? false
 
 export const takeCodeAttempt = async (userId: string): Promise<boolean> => (await take(`code:${userId}`)) ?? false
+
+// Код для входа пациента. Считаем и адрес посетителя, и почту: иначе чужой ящик можно завалить письмами.
+export const takeEmailAttempt = async (headers: Headers, email: string): Promise<boolean> =>
+  ((await take(`mail-ip:${networkOf(clientIp(headers))}`)) ?? false) && ((await take(`mail:${email}`)) ?? false)
+
+// Подбор кода из письма. Только по почте: адресов у злоумышленника может быть много.
+export const takeEmailCodeAttempt = async (email: string): Promise<boolean> =>
+  (await take(`mail-code:${email}`)) ?? false

@@ -4,14 +4,17 @@ import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { z } from "zod"
 
-import { createCookieClient, getAdminSession, requireAdmin } from "@/lib/admin-auth"
+import { getAdminSession, requireAdmin } from "@/lib/admin-auth"
 import { type BookingPage, listBookings } from "@/lib/admin-bookings"
 import { type BookingFilters, bookingFiltersSchema, type BookingUpdate, bookingUpdateSchema } from "@/lib/admin-validation"
+import { overlapCode } from "@/lib/bookings"
+import { createCookieClient } from "@/lib/cookie-client"
 import { takeCodeAttempt, takeLoginAttempt } from "@/lib/rate-limit"
 
 export type LoginError = "wrong" | "limited" | "wrongCode" | "failed" | null
 export type EnrollState = { qrCode: string; secret: string } | "failed" | null
-export type ActionError = "denied" | "failed"
+// busy - на это время у врача уже есть другая запись.
+export type ActionError = "denied" | "failed" | "busy"
 
 const credentialsSchema = z.object({ email: z.email().max(200), password: z.string().min(1).max(200) })
 const codeSchema = z.string().transform((value) => value.replace(/\s/g, "")).pipe(z.string().regex(/^\d{6}$/))
@@ -27,7 +30,7 @@ export async function signIn(_: LoginError, form: FormData): Promise<LoginError>
   try {
     if (!(await takeLoginAttempt(await headers()))) return "limited"
 
-    const supabase = await createCookieClient()
+    const supabase = await createCookieClient("admin")
     const { data, error } = await supabase.auth.signInWithPassword(parsed.data)
     if (error) return error.status === 400 ? "wrong" : "failed"
 
@@ -95,7 +98,7 @@ export async function verifyCode(_: LoginError, form: FormData): Promise<LoginEr
 
 // Роль здесь не нужна: действие завершает только собственный вход.
 export async function signOut() {
-  const supabase = await createCookieClient()
+  const supabase = await createCookieClient("admin")
   await supabase.auth.signOut({ scope: "local" })
   redirect("/admin/login")
 }
@@ -125,6 +128,7 @@ export async function updateBooking(input: BookingUpdate): Promise<{ note: strin
 
     const { id, status, note } = update.data
     const { error } = await session.supabase.rpc("update_booking", { p_id: id, p_status: status, p_note: note })
+    if (error?.code === overlapCode) return "busy"
     if (error) {
       console.error("Заявка не изменена, код ошибки:", error.code || "нет")
       return "failed"

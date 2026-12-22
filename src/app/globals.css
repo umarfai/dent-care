@@ -86,6 +86,37 @@
   --input: #cbd5e1;
   --ring: #0ea5a4;
   --radius: 1rem;
+  color-scheme: light;
+}
+
+/* Тёмная тема. Класс dark ставит ThemeScript, пары цветов проходят WCAG AA. */
+.dark {
+  --background: #0b1618;
+  --foreground: #e7f1f1;
+  --surface: #0f1d20;
+  --card: #142629;
+  --card-foreground: #e7f1f1;
+  --popover: #142629;
+  --popover-foreground: #e7f1f1;
+
+  /* На тёмном фоне primary светлый, а текст на кнопках тёмный */
+  --primary: #2dd4bf;
+  --primary-hover: #5eead4;
+  --primary-foreground: #06231f;
+  --brand: #2dd4bf;
+
+  --secondary: #17353a;
+  --secondary-foreground: #99f6e4;
+  --muted: #1a2e32;
+  --muted-foreground: #a3b8ba;
+  --accent: #1c373c;
+  --accent-foreground: #e7f1f1;
+
+  --destructive: #f87171;
+  --border: #274247;
+  --input: #3f6067;
+  --ring: #2dd4bf;
+  color-scheme: dark;
 }
 
 @layer base {
