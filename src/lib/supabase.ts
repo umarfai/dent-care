@@ -2,6 +2,14 @@ import "server-only"
 
 import { createClient } from "@supabase/supabase-js"
 
+const timeoutMs = 5000
+
+// Без ограничения зависшая база держала бы посетителя на "Отправляем..." вместо сообщения с телефоном клиники.
+const fetchWithTimeout: typeof fetch = (input, init) => {
+  const timeout = AbortSignal.timeout(timeoutMs)
+  return fetch(input, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout })
+}
+
 // Серверный клиент с секретным ключом: обходит RLS, в браузер попадать не должен.
 export const createSupabaseClient = () => {
   const url = process.env.SUPABASE_URL
@@ -13,5 +21,6 @@ export const createSupabaseClient = () => {
 
   return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { fetch: fetchWithTimeout },
   })
 }

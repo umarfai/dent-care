@@ -58,14 +58,14 @@ export async function Contacts() {
             </dl>
 
             <div className="mt-auto flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
-              <BookingButton className={cn(buttonVariants(), "w-full xl:w-auto")}>
+              <BookingButton className={cn(buttonVariants(), "w-full sm:w-auto lg:w-full xl:w-auto")}>
                 {t("common.book")}
               </BookingButton>
               <a
                 href={clinic.map.routeHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(buttonVariants({ variant: "outline" }), "w-full xl:w-auto")}
+                className={cn(buttonVariants({ variant: "outline" }), "w-full sm:w-auto lg:w-full xl:w-auto")}
               >
                 <Route aria-hidden="true" />
                 {t("home.contacts.route")}

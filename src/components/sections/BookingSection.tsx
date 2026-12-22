@@ -9,8 +9,6 @@ import { getServiceOptions } from "@/content/services"
 import type { Locale } from "@/i18n/routing"
 import { cn } from "@/lib/utils"
 
-import { Reveal } from "./Reveal"
-
 // Блок с формой записи прямо на странице.
 export async function BookingSection() {
   const t = await getTranslations("booking")
@@ -29,9 +27,9 @@ export async function BookingSection() {
             {clinic.phone.display}
           </a>
         </div>
-        <Reveal className="relative overflow-hidden rounded-3xl bg-card p-6 shadow-lifted md:p-8">
+        <div className="relative overflow-hidden rounded-3xl bg-card p-6 shadow-lifted md:p-8">
           <BookingForm services={getServiceOptions(locale)} />
-        </Reveal>
+        </div>
       </Container>
     </section>
   )

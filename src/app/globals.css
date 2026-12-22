@@ -169,3 +169,16 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Блоки Reveal скрыты до анимации. Если скрипты выключены или анимация не загрузилась, показываем их сразу. */
+html[data-reveal="off"] .reveal {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+@media (scripting: none) {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
