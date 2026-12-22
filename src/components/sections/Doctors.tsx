@@ -2,8 +2,8 @@ import { getTranslations } from "next-intl/server"
 
 import { Container } from "@/components/layout/Container"
 import { buttonVariants } from "@/components/ui/button"
-import { doctors } from "@/content/doctors"
 import { Link } from "@/i18n/navigation"
+import { getContent } from "@/lib/content"
 import { cn } from "@/lib/utils"
 
 import { DoctorCard } from "./DoctorCard"
@@ -13,6 +13,8 @@ import { SectionHeading } from "./SectionHeading"
 // На мобильном - горизонтальная лента с прокруткой пальцем, на десктопе - сетка.
 export async function Doctors() {
   const t = await getTranslations("home.doctors")
+  const { doctors } = await getContent()
+  if (doctors.length === 0) return null
 
   return (
     <section id="doctors" aria-labelledby="doctors-title" className="scroll-mt-24 py-16 md:py-24">

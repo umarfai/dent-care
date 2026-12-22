@@ -4,6 +4,7 @@ import { createServer } from "node:http"
 
 import { authRoute, userFromRequest } from "./auth.mjs"
 import { failingName, hangingName, limitedIp, mockPort, patientEmail, testKey } from "./config.mjs"
+import { contentRoute, contentWrites } from "./content.mjs"
 
 const bookings = []
 const messages = []
@@ -23,10 +24,9 @@ const adminBookings = [
   ...booking,
 }))
 
-const readJson = async (request) => {
-  let body = ""
-  for await (const chunk of request) body += chunk
-  return body ? JSON.parse(body) : null
+const readBody = async (request) => {
+  const body = Buffer.concat(await request.toArray())
+  return request.headers["content-type"]?.startsWith("application/json") && body.length > 0 ? JSON.parse(body) : body
 }
 
 createServer(async (request, response) => {
@@ -39,9 +39,9 @@ createServer(async (request, response) => {
 
   try {
     // Журнал, который читают тесты.
-    if (route === "GET /requests") return reply(200, { bookings, messages, updates })
+    if (route === "GET /requests") return reply(200, { bookings, messages, updates, contentWrites })
 
-    const body = await readJson(request)
+    const body = await readBody(request)
     if (route === "POST /rest/v1/rpc/take_booking_attempt") return reply(200, !limitedHashes.includes(body.p_ip_hash))
     if (pathname.startsWith("/auth/v1/")) return reply(...authRoute(request, body))
     // Права здесь намеренно не проверяются: тесты должны поймать пропущенную проверку в самом сайте.
@@ -71,6 +71,8 @@ createServer(async (request, response) => {
       messages.push(body)
       return reply(200, { ok: true })
     }
+    const content = contentRoute(request, body)
+    if (content) return reply(...content)
     return reply(404, { message: `Нет обработчика: ${route}` })
   } catch (error) {
     return reply(500, { message: String(error) })

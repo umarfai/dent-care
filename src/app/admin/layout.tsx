@@ -1,13 +1,13 @@
 import type { Metadata } from "next"
 
 import { adminText } from "@/content/admin"
-import { clinic } from "@/content/clinic"
+import { clinicName } from "@/content/clinic"
 import { manrope } from "@/lib/fonts"
 
 import "../globals.css"
 
 export const metadata: Metadata = {
-  title: `${adminText.title} — ${clinic.name}`,
+  title: `${adminText.title} — ${clinicName}`,
   robots: { index: false, follow: false },
 }
 

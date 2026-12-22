@@ -1,12 +1,13 @@
 import { ArrowRight, Clock } from "lucide-react"
 import { getLocale, getTranslations } from "next-intl/server"
 
-import type { Service } from "@/content/services"
 import { Link } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
+import type { Service } from "@/lib/content"
 import { formatPrice } from "@/lib/format"
 
 import { Reveal } from "./Reveal"
+import { serviceIcons } from "./service-icons"
 
 // Сетка карточек услуг: на главной, в /services и на странице врача.
 export async function ServiceGrid({ items }: { items: Service[] }) {
@@ -16,7 +17,7 @@ export async function ServiceGrid({ items }: { items: Service[] }) {
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
       {items.map((service, index) => {
-        const Icon = service.icon
+        const Icon = serviceIcons[service.icon]
         return (
           <li key={service.slug}>
             <Reveal delay={(index % 3) * 0.06} className="h-full">
@@ -33,7 +34,7 @@ export async function ServiceGrid({ items }: { items: Service[] }) {
                 </span>
                 <span className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
                   <span className="text-lg font-bold text-primary">
-                    {t("from", { price: formatPrice(service.priceFrom) })}
+                    {service.priceFrom === null ? null : t("from", { price: formatPrice(service.priceFrom) })}
                   </span>
                   <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
                     <Clock className="size-4" aria-hidden="true" />

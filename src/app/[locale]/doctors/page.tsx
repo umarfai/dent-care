@@ -5,7 +5,7 @@ import { Container } from "@/components/layout/Container"
 import { BookingCta } from "@/components/sections/BookingCta"
 import { DoctorCard } from "@/components/sections/DoctorCard"
 import { PageHeader } from "@/components/sections/PageHeader"
-import { doctors } from "@/content/doctors"
+import { getContent } from "@/lib/content"
 import { pageMetadata } from "@/lib/seo"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function DoctorsPage() {
   const t = await getTranslations("pages.doctors")
+  const { doctors } = await getContent()
 
   return (
     <>

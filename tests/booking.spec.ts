@@ -1,7 +1,8 @@
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test"
 
 import { bookingTimes } from "@/content/booking"
-import { services } from "@/content/services"
+
+import seed from "../supabase/seed/content.json"
 
 import { messages, stubMap } from "./helpers"
 import { failingName, hangingName, limitedIp, mockUrl, testChatId } from "./mocks/config.mjs"
@@ -66,7 +67,7 @@ test("неполный номер не принимается", async ({ page, i
 
 test("заявка сохраняется в базе и уходит в Telegram", async ({ page, isMobile, request }) => {
   const digits = randomDigits()
-  const [service] = services
+  const [service] = seed.services
   const [time] = bookingTimes
   const form = await openForm(page, isMobile)
 

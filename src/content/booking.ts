@@ -1,5 +1,5 @@
 // Варианты удобного времени в форме записи. label.ru видит администратор в базе и в Telegram.
-import type { Localized } from "./clinic"
+import type { Localized } from "@/lib/content-schema"
 
 export const bookingTimes = [
   { value: "asap", label: { ru: "Как можно скорее", kk: "Мүмкіндігінше тезірек" } },

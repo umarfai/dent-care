@@ -14,11 +14,9 @@ import { PriceTable } from "@/components/sections/PriceTable"
 import { SectionHeading } from "@/components/sections/SectionHeading"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { buttonVariants } from "@/components/ui/button"
-import { doctors } from "@/content/doctors"
-import { getServicePrices } from "@/content/prices"
-import { getService, services } from "@/content/services"
 import { Link } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
+import { getContent, getService, staticSlugs } from "@/lib/content"
 import { formatPrice } from "@/lib/format"
 import { faqJsonLd, pageMetadata } from "@/lib/seo"
 import { cn } from "@/lib/utils"
@@ -26,12 +24,12 @@ import { cn } from "@/lib/utils"
 // Страница целиком статическая: для неизвестного slug сервер сразу отдаёт код 404.
 export const ensureStatic = "navigation"
 
-export function generateStaticParams() {
-  return services.map(({ slug }) => ({ slug }))
+export async function generateStaticParams() {
+  return staticSlugs((await getContent()).services)
 }
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/services/[slug]">): Promise<Metadata> {
-  const service = getService((await params).slug)
+  const service = await getService((await params).slug)
   if (!service) {
     const t = await getTranslations("pages.notFound")
     return { title: t("title") }
@@ -42,22 +40,26 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/services
   return pageMetadata({
     path: `/services/${service.slug}`,
     title: t("metaTitle", { title: service.title[locale] }),
-    description: t("metaDescription", { text: service.short[locale], price: formatPrice(service.priceFrom) }),
+    description:
+      service.priceFrom === null
+        ? service.short[locale]
+        : t("metaDescription", { text: service.short[locale], price: formatPrice(service.priceFrom) }),
   })
 }
 
 export default async function ServicePage({ params }: PageProps<"/[locale]/services/[slug]">) {
-  const service = getService((await params).slug)
+  const service = await getService((await params).slug)
   if (!service) notFound()
 
   const t = await getTranslations()
   const locale = (await getLocale()) as Locale
+  const { doctors } = await getContent()
   const title = service.title[locale]
   const team = doctors.filter((doctor) => doctor.services.includes(service.slug))
 
   return (
     <>
-      <JsonLd data={faqJsonLd(service.faq, locale)} />
+      {service.faq.length > 0 ? <JsonLd data={faqJsonLd(service.faq, locale)} /> : null}
       <PageHeader
         title={title}
         lead={service.short[locale]}
@@ -76,15 +78,17 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
         }
       >
         <dl className="flex flex-wrap gap-x-10 gap-y-4">
-          <div className="flex gap-3">
-            <Wallet className="mt-1 size-5 shrink-0 text-brand" aria-hidden="true" />
-            <div>
-              <dt className="text-sm text-muted-foreground">{t("pages.service.price")}</dt>
-              <dd className="text-lg font-bold text-primary">
-                {t("home.services.from", { price: formatPrice(service.priceFrom) })}
-              </dd>
+          {service.priceFrom === null ? null : (
+            <div className="flex gap-3">
+              <Wallet className="mt-1 size-5 shrink-0 text-brand" aria-hidden="true" />
+              <div>
+                <dt className="text-sm text-muted-foreground">{t("pages.service.price")}</dt>
+                <dd className="text-lg font-bold text-primary">
+                  {t("home.services.from", { price: formatPrice(service.priceFrom) })}
+                </dd>
+              </div>
             </div>
-          </div>
+          )}
           <div className="flex gap-3">
             <Clock className="mt-1 size-5 shrink-0 text-brand" aria-hidden="true" />
             <div>
@@ -107,41 +111,45 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
         </Container>
       </section>
 
-      <section aria-labelledby="steps-title" className="bg-surface py-12 md:py-16">
-        <Container>
-          <SectionHeading id="steps-title" title={t("pages.service.steps")} />
-          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-            {service.steps.map((step, index) => (
-              <li key={step.title.ru} className="flex flex-col gap-3 rounded-2xl bg-card p-6 shadow-soft ring-1 ring-border">
-                <span
-                  aria-hidden="true"
-                  className="flex size-10 items-center justify-center rounded-full bg-secondary font-bold text-primary"
-                >
-                  {index + 1}
-                </span>
-                <h3 className="text-lg font-semibold">{step.title[locale]}</h3>
-                <p className="text-muted-foreground">{step.text[locale]}</p>
-              </li>
-            ))}
-          </ol>
-        </Container>
-      </section>
+      {service.steps.length > 0 ? (
+        <section aria-labelledby="steps-title" className="bg-surface py-12 md:py-16">
+          <Container>
+            <SectionHeading id="steps-title" title={t("pages.service.steps")} />
+            <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+              {service.steps.map((step, index) => (
+                <li key={index} className="flex flex-col gap-3 rounded-2xl bg-card p-6 shadow-soft ring-1 ring-border">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-10 items-center justify-center rounded-full bg-secondary font-bold text-primary"
+                  >
+                    {index + 1}
+                  </span>
+                  <h3 className="text-lg font-semibold">{step.title[locale]}</h3>
+                  <p className="text-muted-foreground">{step.text[locale]}</p>
+                </li>
+              ))}
+            </ol>
+          </Container>
+        </section>
+      ) : null}
 
-      <section aria-labelledby="prices-title" className="py-12 md:py-16">
-        <Container>
-          <SectionHeading
-            id="prices-title"
-            title={t("pages.service.prices")}
-            lead={t("pages.prices.lead")}
-            action={
-              <Link href="/prices" className={cn(buttonVariants({ variant: "outline" }))}>
-                {t("pages.service.allPrices")}
-              </Link>
-            }
-          />
-          <PriceTable items={getServicePrices(service.slug)} labelledBy="prices-title" />
-        </Container>
-      </section>
+      {service.prices.length > 0 ? (
+        <section aria-labelledby="prices-title" className="py-12 md:py-16">
+          <Container>
+            <SectionHeading
+              id="prices-title"
+              title={t("pages.service.prices")}
+              lead={t("pages.prices.lead")}
+              action={
+                <Link href="/prices" className={cn(buttonVariants({ variant: "outline" }))}>
+                  {t("pages.service.allPrices")}
+                </Link>
+              }
+            />
+            <PriceTable items={service.prices} labelledBy="prices-title" />
+          </Container>
+        </section>
+      ) : null}
 
       {team.length > 0 ? (
         <section aria-labelledby="team-title" className="pb-12 md:pb-16">
@@ -158,12 +166,14 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
         </section>
       ) : null}
 
-      <section aria-labelledby="faq-title" className="mb-16 bg-surface py-12 md:mb-24 md:py-16">
-        <Container>
-          <SectionHeading id="faq-title" title={t("pages.service.faq")} />
-          <FaqList items={service.faq} />
-        </Container>
-      </section>
+      {service.faq.length > 0 ? (
+        <section aria-labelledby="faq-title" className="mb-16 bg-surface py-12 md:mb-24 md:py-16">
+          <Container>
+            <SectionHeading id="faq-title" title={t("pages.service.faq")} />
+            <FaqList items={service.faq} />
+          </Container>
+        </section>
+      ) : null}
 
       <BookingCta service={service.slug} />
     </>

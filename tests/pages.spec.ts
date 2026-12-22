@@ -1,17 +1,17 @@
 import { expect, test } from "@playwright/test"
 
 import { navigation, privacyHref } from "@/content/clinic"
-import { doctors } from "@/content/doctors"
-import { services } from "@/content/services"
 import { routing } from "@/i18n/routing"
+
+import seed from "../supabase/seed/content.json"
 
 import { collectErrors, messages, stubMap } from "./helpers"
 
 const paths = [
   "",
   ...navigation.map(({ href }) => href),
-  ...services.map(({ slug }) => `/services/${slug}`),
-  ...doctors.map(({ slug }) => `/doctors/${slug}`),
+  ...seed.services.map(({ slug }) => `/services/${slug}`),
+  ...seed.doctors.map(({ slug }) => `/doctors/${slug}`),
   privacyHref,
 ]
 

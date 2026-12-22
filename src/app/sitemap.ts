@@ -1,13 +1,13 @@
 import type { MetadataRoute } from "next"
 
 import { navigation, privacyHref } from "@/content/clinic"
-import { doctors } from "@/content/doctors"
-import { services } from "@/content/services"
 import { routing } from "@/i18n/routing"
+import { getContent } from "@/lib/content"
 import { languageUrls, pageUrl } from "@/lib/seo"
 
 // Новая услуга или врач попадают в карту сайта сами. Новый раздел - через меню (navigation) или строкой здесь.
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { services, doctors } = await getContent()
   const paths = [
     "",
     ...navigation.map(({ href }) => href),

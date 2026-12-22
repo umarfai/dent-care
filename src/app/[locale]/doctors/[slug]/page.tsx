@@ -12,21 +12,20 @@ import { SectionHeading } from "@/components/sections/SectionHeading"
 import { ServiceGrid } from "@/components/sections/ServiceGrid"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
-import { doctors, getDoctor } from "@/content/doctors"
-import { services } from "@/content/services"
 import type { Locale } from "@/i18n/routing"
+import { getContent, getDoctor, staticSlugs } from "@/lib/content"
 import { pageMetadata } from "@/lib/seo"
 import { cn } from "@/lib/utils"
 
 // Страница целиком статическая: для неизвестного slug сервер сразу отдаёт код 404.
 export const ensureStatic = "navigation"
 
-export function generateStaticParams() {
-  return doctors.map(({ slug }) => ({ slug }))
+export async function generateStaticParams() {
+  return staticSlugs((await getContent()).doctors)
 }
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/doctors/[slug]">): Promise<Metadata> {
-  const doctor = getDoctor((await params).slug)
+  const doctor = await getDoctor((await params).slug)
   if (!doctor) {
     const t = await getTranslations("pages.notFound")
     return { title: t("title") }
@@ -41,11 +40,12 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/doctors/
 }
 
 export default async function DoctorPage({ params }: PageProps<"/[locale]/doctors/[slug]">) {
-  const doctor = getDoctor((await params).slug)
+  const doctor = await getDoctor((await params).slug)
   if (!doctor) notFound()
 
   const t = await getTranslations()
   const locale = (await getLocale()) as Locale
+  const { services } = await getContent()
   const name = doctor.name[locale]
   const doctorServices = services.filter((service) => doctor.services.includes(service.slug))
 
@@ -86,8 +86,8 @@ export default async function DoctorPage({ params }: PageProps<"/[locale]/doctor
             {t("pages.doctor.education")}
           </h2>
           <ul className="mt-5 flex flex-col gap-4">
-            {doctor.education.map((item) => (
-              <li key={item.title.ru} className="flex gap-3">
+            {doctor.education.map((item, index) => (
+              <li key={index} className="flex gap-3">
                 <GraduationCap className="mt-1 size-5 shrink-0 text-brand" aria-hidden="true" />
                 <div>
                   <p className="font-semibold">{item.title[locale]}</p>

@@ -3,8 +3,9 @@ import { getTranslations } from "next-intl/server"
 
 import { BookingButton } from "@/components/booking/BookingButton"
 import { buttonVariants } from "@/components/ui/button"
-import { clinic, navigation } from "@/content/clinic"
+import { navigation } from "@/content/clinic"
 import { Link } from "@/i18n/navigation"
+import { getContent } from "@/lib/content"
 import { cn } from "@/lib/utils"
 
 import { Container } from "./Container"
@@ -14,6 +15,7 @@ import { MobileMenu } from "./MobileMenu"
 
 export async function Header() {
   const t = await getTranslations()
+  const { clinic } = await getContent()
   const items = navigation.map((item) => ({ href: item.href, label: t(`nav.${item.key}`) }))
   const languageNames = { ru: t("language.ru"), kk: t("language.kk") }
 

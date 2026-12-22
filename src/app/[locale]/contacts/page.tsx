@@ -8,8 +8,8 @@ import { Contacts } from "@/components/sections/Contacts"
 import { PageHeader } from "@/components/sections/PageHeader"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { buttonVariants } from "@/components/ui/button"
-import { clinic } from "@/content/clinic"
 import type { Locale } from "@/i18n/routing"
+import { getContent } from "@/lib/content"
 import { dentistJsonLd, pageMetadata } from "@/lib/seo"
 import { cn } from "@/lib/utils"
 
@@ -22,10 +22,11 @@ export default async function ContactsPage() {
   const t = await getTranslations("pages.contacts")
   const meta = await getTranslations("meta")
   const locale = (await getLocale()) as Locale
+  const { clinic } = await getContent()
 
   return (
     <>
-      <JsonLd data={dentistJsonLd(locale, meta("description"))} />
+      <JsonLd data={dentistJsonLd(clinic, locale, meta("description"))} />
       <PageHeader title={t("title")} lead={t("lead")} />
       <Contacts />
       <BookingSection />

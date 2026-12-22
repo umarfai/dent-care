@@ -1,9 +1,9 @@
 import Image from "next/image"
 import { getLocale, getTranslations } from "next-intl/server"
 
-import type { Doctor } from "@/content/doctors"
 import { Link } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
+import type { Doctor } from "@/lib/content"
 
 export async function DoctorCard({ doctor }: { doctor: Doctor }) {
   const t = await getTranslations("home.doctors")

@@ -1,9 +1,11 @@
 import type { Metadata } from "next"
 import { getLocale, getTranslations } from "next-intl/server"
 
-import { clinic, type FaqItem } from "@/content/clinic"
+import { clinicName } from "@/content/clinic"
 import { type Locale, routing } from "@/i18n/routing"
 
+import type { Clinic } from "./content"
+import type { FaqItem } from "./content-schema"
 import { siteUrl } from "./site"
 
 const ogLocales: Record<Locale, string> = { ru: "ru_KZ", kk: "kk_KZ" }
@@ -31,7 +33,7 @@ export async function pageMetadata({ path, title, description }: PageMetadata): 
     alternates: { canonical: url, languages: languageUrls(path) },
     openGraph: {
       type: "website",
-      siteName: clinic.name,
+      siteName: clinicName,
       locale: ogLocales[locale],
       alternateLocale: routing.locales.filter((item) => item !== locale).map((item) => ogLocales[item]),
       url,
@@ -45,11 +47,11 @@ export async function pageMetadata({ path, title, description }: PageMetadata): 
 
 // Данные клиники для поисковиков. Рейтинг и соцсети не указаны, пока на сайте заглушки (задача 15):
 // за выдуманные отзывы в разметке поисковики наказывают.
-export const dentistJsonLd = (locale: Locale, description: string) => ({
+export const dentistJsonLd = (clinic: Clinic, locale: Locale, description: string) => ({
   "@context": "https://schema.org",
   "@type": "Dentist",
   "@id": `${siteUrl}/#clinic`,
-  name: clinic.name,
+  name: clinicName,
   description,
   url: pageUrl(locale, ""),
   image: `${siteUrl}/images/og/${locale}.png`,
@@ -62,10 +64,12 @@ export const dentistJsonLd = (locale: Locale, description: string) => ({
     addressCountry: "KZ",
   },
   hasMap: clinic.map.routeHref,
-  openingHoursSpecification: clinic.schedule.map(({ weekdays, hours }) => {
-    const [opens, closes] = hours.split("–")
-    return { "@type": "OpeningHoursSpecification", dayOfWeek: weekdays, opens, closes }
-  }),
+  openingHoursSpecification: clinic.schedule.map(({ weekdays, opens, closes }) => ({
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: weekdays,
+    opens,
+    closes,
+  })),
 })
 
 export const faqJsonLd = (items: FaqItem[], locale: Locale) => ({

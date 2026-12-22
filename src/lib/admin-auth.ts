@@ -37,6 +37,8 @@ export const getAdminSession = cache(async () => {
   return { supabase, userId: sub, email: email ?? "", confirmed: aal === "aal2" }
 })
 
+export type AdminSession = NonNullable<Awaited<ReturnType<typeof getAdminSession>>>
+
 // Вызывается первой строкой в каждом действии и на каждой странице админки.
 export const requireAdmin = async () => {
   const session = await getAdminSession()

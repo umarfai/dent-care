@@ -1,15 +1,19 @@
 // Политика конфиденциальности. Это шаблон: до запуска сайта его должен проверить юрист.
-import { clinic, type Localized } from "./clinic"
+import type { Clinic } from "@/lib/content"
+import type { Localized } from "@/lib/content-schema"
+
+import { clinicName } from "./clinic"
 
 export const privacyUpdated = "2026-12-22"
 
-export const privacySections: { title: Localized; paragraphs: Localized[] }[] = [
+// Адрес, почта и телефон - из базы.
+export const getPrivacySections = (clinic: Clinic): { title: Localized; paragraphs: Localized[] }[] => [
   {
     title: { ru: "Кто обрабатывает данные", kk: "Деректерді кім өңдейді" },
     paragraphs: [
       {
-        ru: `Данные обрабатывает стоматологическая клиника ${clinic.name}, адрес: ${clinic.address.ru}. Мы действуем по Закону Республики Казахстан «О персональных данных и их защите».`,
-        kk: `Деректерді ${clinic.name} стоматологиялық клиникасы өңдейді, мекенжайы: ${clinic.address.kk}. Біз «Дербес деректер және оларды қорғау туралы» Қазақстан Республикасының Заңына сәйкес әрекет етеміз.`,
+        ru: `Данные обрабатывает стоматологическая клиника ${clinicName}, адрес: ${clinic.address.ru}. Мы действуем по Закону Республики Казахстан «О персональных данных и их защите».`,
+        kk: `Деректерді ${clinicName} стоматологиялық клиникасы өңдейді, мекенжайы: ${clinic.address.kk}. Біз «Дербес деректер және оларды қорғау туралы» Қазақстан Республикасының Заңына сәйкес әрекет етеміз.`,
       },
     ],
   },

@@ -1,5 +1,6 @@
-import { currency } from "@/content/services"
 import type { Locale } from "@/i18n/routing"
+
+const currency = "₸"
 
 // 15000 -> "15 000 ₸"
 export const formatPrice = (value: number) =>

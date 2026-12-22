@@ -4,8 +4,8 @@ import { getLocale, getTranslations } from "next-intl/server"
 import { BookingButton } from "@/components/booking/BookingButton"
 import { Container } from "@/components/layout/Container"
 import { buttonVariants } from "@/components/ui/button"
-import { clinic } from "@/content/clinic"
 import type { Locale } from "@/i18n/routing"
+import { getContent } from "@/lib/content"
 import { cn } from "@/lib/utils"
 
 import { Reveal } from "./Reveal"
@@ -14,6 +14,7 @@ import { SectionHeading } from "./SectionHeading"
 export async function Contacts() {
   const t = await getTranslations()
   const locale = (await getLocale()) as Locale
+  const { clinic } = await getContent()
 
   return (
     <section id="contacts" aria-labelledby="contacts-title" className="scroll-mt-24 py-16 md:py-24">
@@ -49,7 +50,7 @@ export async function Contacts() {
                 <div>
                   <dt className="text-sm text-muted-foreground">{t("home.contacts.schedule")}</dt>
                   {clinic.schedule.map((row) => (
-                    <dd key={row.hours} className="text-lg font-semibold">
+                    <dd key={row.days.ru} className="text-lg font-semibold">
                       {row.days[locale]}: {row.hours}
                     </dd>
                   ))}

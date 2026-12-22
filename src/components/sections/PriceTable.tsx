@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server"
 
-import type { PriceItem } from "@/content/prices"
 import type { Locale } from "@/i18n/routing"
+import type { PriceItem } from "@/lib/content-schema"
 import { formatPrice } from "@/lib/format"
 
 // Таблица "услуга - цена". labelledBy - id заголовка, который описывает таблицу.
@@ -12,7 +12,7 @@ export async function PriceTable({ items, labelledBy }: { items: PriceItem[]; la
   const priceLabel = (item: PriceItem) => {
     if (item.price === 0) return t("pages.common.free")
     const price = formatPrice(item.price)
-    return item.from ? t("home.services.from", { price }) : price
+    return item.is_from ? t("home.services.from", { price }) : price
   }
 
   return (
@@ -26,7 +26,7 @@ export async function PriceTable({ items, labelledBy }: { items: PriceItem[]; la
         </thead>
         <tbody>
           {items.map((item) => (
-            <tr key={item.name.ru} className="border-border not-last:border-b">
+            <tr key={item.id} className="border-border not-last:border-b">
               <th scope="row" className="py-4 pr-4 pl-5 font-normal md:pl-6">
                 {item.name[locale]}
               </th>

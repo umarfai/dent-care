@@ -14,8 +14,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { bookingHref } from "@/content/clinic"
-import type { ServiceOption } from "@/content/services"
 import { useRouter } from "@/i18n/navigation"
+import type { Clinic, ServiceOption } from "@/lib/content"
 
 type BookingFormComponent = typeof import("./BookingForm").BookingForm
 
@@ -36,12 +36,13 @@ export const useBooking = () => {
 
 type BookingProviderProps = {
   services: ServiceOption[]
+  phone: Clinic["phone"]
   children: React.ReactNode
 }
 
 // Одно окно записи на весь сайт: его открывает любая кнопка BookingButton.
 // Форма тяжёлая, а нужна не всем, поэтому её код загружается отдельно от страницы.
-export function BookingProvider({ services, children }: BookingProviderProps) {
+export function BookingProvider({ services, phone, children }: BookingProviderProps) {
   const t = useTranslations("booking")
   const router = useRouter()
   const [Form, setForm] = useState<BookingFormComponent | null>(null)
@@ -76,7 +77,7 @@ export function BookingProvider({ services, children }: BookingProviderProps) {
             <DialogDescription className="group-has-[[role=status]]/booking:hidden">{t("lead")}</DialogDescription>
           </DialogHeader>
           {Form ? (
-            <Form services={services} defaultService={service} />
+            <Form services={services} phone={phone} defaultService={service} />
           ) : (
             <div className="flex min-h-96 items-center justify-center">
               <LoaderCircle className="size-8 animate-spin text-brand" aria-hidden="true" />

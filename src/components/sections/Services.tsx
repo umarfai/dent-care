@@ -2,8 +2,8 @@ import { getTranslations } from "next-intl/server"
 
 import { Container } from "@/components/layout/Container"
 import { buttonVariants } from "@/components/ui/button"
-import { services } from "@/content/services"
 import { Link } from "@/i18n/navigation"
+import { getContent } from "@/lib/content"
 import { cn } from "@/lib/utils"
 
 import { SectionHeading } from "./SectionHeading"
@@ -11,6 +11,7 @@ import { ServiceGrid } from "./ServiceGrid"
 
 export async function Services() {
   const t = await getTranslations("home.services")
+  const { services } = await getContent()
 
   return (
     <section id="services" aria-labelledby="services-title" className="scroll-mt-24 py-16 md:py-24">

@@ -8,9 +8,9 @@ import { BookingProvider } from "@/components/booking/BookingProvider"
 import { Footer } from "@/components/layout/Footer"
 import { Header } from "@/components/layout/Header"
 import { MobileBar } from "@/components/layout/MobileBar"
-import { clinic } from "@/content/clinic"
-import { getServiceOptions } from "@/content/services"
+import { clinicName } from "@/content/clinic"
 import { routing } from "@/i18n/routing"
+import { getContent, getServiceOptions } from "@/lib/content"
 import { manrope } from "@/lib/fonts"
 import { siteUrl } from "@/lib/site"
 
@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(siteUrl),
     // Внутренние страницы задают свой заголовок, название клиники добавляется само.
-    title: { default: t("title"), template: `%s — ${clinic.name}` },
+    title: { default: t("title"), template: `%s — ${clinicName}` },
     description: t("description"),
   }
 }
@@ -36,6 +36,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
 
   const t = await getTranslations("common")
   const { booking } = await getMessages()
+  const { clinic } = await getContent()
 
   return (
     <html lang={locale} className={`${manrope.variable} h-full antialiased`}>
@@ -48,7 +49,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
           >
             {t("skipToContent")}
           </a>
-          <BookingProvider services={getServiceOptions(locale)}>
+          <BookingProvider services={await getServiceOptions(locale)} phone={clinic.phone}>
             <Header />
             <main id="main" className="flex flex-1 flex-col">
               {children}

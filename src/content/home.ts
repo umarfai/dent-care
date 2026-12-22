@@ -10,7 +10,7 @@ import {
   Wallet,
 } from "lucide-react"
 
-import type { FaqItem, Localized } from "./clinic"
+import type { FaqItem, Localized } from "@/lib/content-schema"
 
 export const heroImage = "/images/hero-clinic.svg"
 

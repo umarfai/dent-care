@@ -1,9 +1,10 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react"
 import { getLocale, getTranslations } from "next-intl/server"
 
-import { clinic, navigation, privacyHref } from "@/content/clinic"
+import { clinicName, navigation, privacyHref } from "@/content/clinic"
 import { Link } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
+import { getContent } from "@/lib/content"
 
 import { Container } from "./Container"
 import { Logo } from "./Logo"
@@ -14,6 +15,7 @@ const linkClass =
 export async function Footer() {
   const t = await getTranslations()
   const locale = (await getLocale()) as Locale
+  const { clinic } = await getContent()
 
   return (
     <footer className="mt-auto border-t border-border/60 bg-surface">
@@ -68,7 +70,7 @@ export async function Footer() {
           <h2 className="mb-3 text-lg font-bold">{t("footer.schedule")}</h2>
           <ul className="flex flex-col gap-2">
             {clinic.schedule.map((row) => (
-              <li key={row.hours + row.days.ru} className="flex items-center gap-2">
+              <li key={row.days.ru} className="flex items-center gap-2">
                 <Clock className="size-4 shrink-0 text-brand" aria-hidden="true" />
                 <span className="w-16 text-muted-foreground">{row.days[locale]}</span>
                 <span className="font-semibold">{row.hours}</span>
@@ -94,7 +96,7 @@ export async function Footer() {
       <div className="border-t border-border/60">
         <Container className="flex flex-col gap-2 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
-            &copy; {clinic.name}. {t("footer.rights")}
+            &copy; {clinicName}. {t("footer.rights")}
           </p>
           <Link href={privacyHref} className={linkClass}>
             {t("footer.privacy")}

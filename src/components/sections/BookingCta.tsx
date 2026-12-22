@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server"
 import { BookingButton } from "@/components/booking/BookingButton"
 import { Container } from "@/components/layout/Container"
 import { buttonVariants } from "@/components/ui/button"
-import { clinic } from "@/content/clinic"
+import { getContent } from "@/lib/content"
 import { cn } from "@/lib/utils"
 
 import { Reveal } from "./Reveal"
@@ -12,6 +12,7 @@ import { Reveal } from "./Reveal"
 // Призыв записаться в конце внутренних страниц.
 export async function BookingCta({ service }: { service?: string }) {
   const t = await getTranslations()
+  const { clinic } = await getContent()
 
   return (
     <section aria-labelledby="cta-title" className="pb-16 md:pb-24">

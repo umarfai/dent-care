@@ -1,8 +1,8 @@
 import { Quote, Star } from "lucide-react"
 import { getLocale, getTranslations } from "next-intl/server"
 
-import type { Review } from "@/content/reviews"
 import type { Locale } from "@/i18n/routing"
+import type { Review } from "@/lib/content"
 import { formatDate } from "@/lib/format"
 
 import { Reveal } from "./Reveal"
@@ -14,7 +14,7 @@ export async function ReviewGrid({ items }: { items: Review[] }) {
   return (
     <ul className="grid gap-4 md:grid-cols-3 lg:gap-6">
       {items.map((review, index) => (
-        <li key={review.name}>
+        <li key={review.id}>
           <Reveal delay={(index % 3) * 0.06} className="h-full">
             <figure className="relative flex h-full flex-col gap-4 rounded-2xl bg-card p-6 shadow-soft ring-1 ring-border">
               <Quote className="absolute top-6 right-6 size-8 text-secondary" aria-hidden="true" />

@@ -5,7 +5,7 @@ import { Container } from "@/components/layout/Container"
 import { BookingCta } from "@/components/sections/BookingCta"
 import { PageHeader } from "@/components/sections/PageHeader"
 import { ReviewGrid } from "@/components/sections/ReviewGrid"
-import { reviews } from "@/content/reviews"
+import { getContent } from "@/lib/content"
 import { pageMetadata } from "@/lib/seo"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ReviewsPage() {
   const t = await getTranslations("pages.reviews")
+  const { reviews } = await getContent()
 
   return (
     <>

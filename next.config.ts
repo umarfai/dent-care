@@ -41,7 +41,13 @@ const nextConfig: NextConfig = {
     { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
   ],
   // Фото отдаются в лёгком формате: AVIF, а если браузер его не знает - WebP.
-  images: { formats: ["image/avif", "image/webp"] },
+  images: {
+    formats: ["image/avif", "image/webp"],
+    // Фото, загруженные в админке. Браузер берёт их с адреса самого сайта, а не из Supabase.
+    remotePatterns: process.env.SUPABASE_URL
+      ? [new URL(`${process.env.SUPABASE_URL}/storage/v1/object/public/content/**`)]
+      : [],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

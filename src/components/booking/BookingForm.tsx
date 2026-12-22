@@ -12,32 +12,33 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { bookingTimes } from "@/content/booking"
-import { clinic, privacyHref } from "@/content/clinic"
-import type { ServiceOption } from "@/content/services"
+import { privacyHref } from "@/content/clinic"
 import { Link } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
+import type { Clinic, ServiceOption } from "@/lib/content"
 import { formatPhone, maskPhone } from "@/lib/phone"
 import { type BookingData, type BookingInput, bookingSchema } from "@/lib/validation"
 
 type BookingFormProps = {
   services: ServiceOption[]
+  phone: Clinic["phone"]
   defaultService?: string
 }
 
 const emptyPhone = formatPhone("")
 
-const phoneLink = () => (
-  <a href={clinic.phone.href} className="font-semibold whitespace-nowrap underline underline-offset-4">
-    {clinic.phone.display}
-  </a>
-)
-
-export function BookingForm({ services, defaultService = "" }: BookingFormProps) {
+export function BookingForm({ services, phone, defaultService = "" }: BookingFormProps) {
   const t = useTranslations("booking")
   const locale = useLocale() as Locale
   const id = useId()
   const [result, setResult] = useState<BookingResult | null>(null)
   const successRef = useRef<HTMLDivElement>(null)
+
+  const phoneLink = () => (
+    <a href={phone.href} className="font-semibold whitespace-nowrap underline underline-offset-4">
+      {phone.display}
+    </a>
+  )
 
   const {
     register,

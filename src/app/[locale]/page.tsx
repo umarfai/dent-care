@@ -13,6 +13,7 @@ import { Services } from "@/components/sections/Services"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { faq } from "@/content/home"
 import type { Locale } from "@/i18n/routing"
+import { getContent } from "@/lib/content"
 import { dentistJsonLd, faqJsonLd, pageMetadata } from "@/lib/seo"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,10 +27,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   const t = await getTranslations("meta")
   const locale = (await getLocale()) as Locale
+  const { clinic } = await getContent()
 
   return (
     <>
-      <JsonLd data={dentistJsonLd(locale, t("description"))} />
+      <JsonLd data={dentistJsonLd(clinic, locale, t("description"))} />
       <JsonLd data={faqJsonLd(faq, locale)} />
       <Hero />
       <Services />

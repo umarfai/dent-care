@@ -4,9 +4,9 @@ import { headers } from "next/headers"
 import { hasLocale } from "next-intl"
 
 import { bookingTimes } from "@/content/booking"
-import { getService } from "@/content/services"
 import { routing, type Locale } from "@/i18n/routing"
 import { createBooking } from "@/lib/bookings"
+import { getService } from "@/lib/content"
 import { takeBookingAttempt } from "@/lib/rate-limit"
 import { notifyBooking } from "@/lib/telegram"
 import { bookingSchema, type BookingInput } from "@/lib/validation"
@@ -26,12 +26,16 @@ export async function submitBooking(input: BookingInput, locale: Locale): Promis
   // Бот заполнил ловушку: делаем вид, что всё прошло, но ничего не сохраняем.
   if (website) return "success"
 
-  const service = choice.service ? getService(choice.service) : undefined
-  if (choice.service && !service) return "failed"
   const time = bookingTimes.find((item) => item.value === choice.time)?.label.ru
 
+  let serviceTitle: string | undefined
   try {
     if (!(await takeBookingAttempt(await headers()))) return "limited"
+
+    // Скрытой или несуществующей услуги здесь нет.
+    const service = choice.service ? await getService(choice.service) : undefined
+    if (choice.service && !service) return "failed"
+    serviceTitle = service?.title.ru
 
     const saved = await createBooking({
       name,
@@ -50,7 +54,7 @@ export async function submitBooking(input: BookingInput, locale: Locale): Promis
   await notifyBooking({
     name,
     phone,
-    service: service?.title.ru,
+    service: serviceTitle,
     time,
     language: locale === "kk" ? "казахский" : "русский",
   })
