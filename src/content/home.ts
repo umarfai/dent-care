@@ -1,4 +1,4 @@
-// Данные главной страницы. Цифры, отзывы и фото - заглушки, заменить на реальные от заказчика.
+// Данные главной страницы. Цифры и фото - заглушки, заменить на реальные от заказчика.
 // Заголовки секций и подписи кнопок - в src/messages/*.json (раздел home).
 import {
   Award,
@@ -10,7 +10,7 @@ import {
   Wallet,
 } from "lucide-react"
 
-import type { Localized } from "./clinic"
+import type { FaqItem, Localized } from "./clinic"
 
 export const heroImage = "/images/hero-clinic.svg"
 
@@ -86,37 +86,7 @@ export const cases: { before: string; after: string; title: Localized }[] = [
   },
 ]
 
-export const reviews: { name: string; rating: number; date: string; text: Localized }[] = [
-  {
-    name: "Асель К.",
-    rating: 5,
-    date: "2026-11-14",
-    text: {
-      ru: "Очень боялась лечить зубы, но всё прошло без боли. Врач объясняла каждый шаг, теперь хожу только сюда.",
-      kk: "Тіс емдетуден қатты қорқатынмын, бірақ бәрі ауыртпай өтті. Дәрігер әр қадамды түсіндірді, енді тек осында келемін.",
-    },
-  },
-  {
-    name: "Ержан Т.",
-    rating: 5,
-    date: "2026-10-02",
-    text: {
-      ru: "Поставил имплант. Цену назвали сразу и она не изменилась. Через полгода зуб как родной.",
-      kk: "Имплант қойдырдым. Бағасын бірден айтты және ол өзгермеді. Жарты жылдан кейін тіс өзімдікіндей.",
-    },
-  },
-  {
-    name: "Ольга М.",
-    rating: 5,
-    date: "2026-09-21",
-    text: {
-      ru: "Водим сюда детей. Сын идёт к врачу с удовольствием, а это для нас главное.",
-      kk: "Балаларымызды осында әкелеміз. Ұлым дәрігерге қуана барады, біз үшін бұл ең бастысы.",
-    },
-  },
-]
-
-export const faq: { question: Localized; answer: Localized }[] = [
+export const faq: FaqItem[] = [
   {
     question: { ru: "Будет ли больно?", kk: "Ауырта ма?" },
     answer: {

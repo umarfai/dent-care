@@ -2,6 +2,7 @@
 import type { Locale } from "@/i18n/routing"
 
 export type Localized = Record<Locale, string>
+export type FaqItem = { question: Localized; answer: Localized }
 
 export const clinic = {
   name: "Dent Care",
@@ -46,6 +47,6 @@ export const navigation = [
   { key: "contacts", href: "/contacts" },
 ] as const
 
-// Куда ведёт кнопка "Записаться" (форма записи появится в задаче 06).
+// Блок с формой записи на главной. Сюда ведёт кнопка "Записаться", если JavaScript ещё не загрузился.
 export const bookingHref = "/#booking"
 export const privacyHref = "/privacy"

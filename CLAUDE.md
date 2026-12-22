@@ -9,7 +9,8 @@
 - Tailwind CSS + shadcn/ui
 - Framer Motion (анимации, умеренно)
 - Zod (валидация форм)
-- Заявки на запись: Server Action -> Telegram Bot API
+- Бэкенд: Supabase (PostgreSQL), см. docs/spec/backend.md
+- Заявки на запись: Server Action -> Supabase -> уведомление в Telegram
 - Тесты: Playwright
 - Деплой: Vercel
 
@@ -37,6 +38,7 @@
 - Компоненты: src/components/, страницы: src/app/, данные (услуги, врачи, цены): src/content/*.ts
 - Тексты не хардкодить в компонентах — брать из src/content/.
 - Секреты только в .env.local (в git не попадает). Пример — .env.example.
+- Supabase вызывать только с сервера. Схему менять только миграциями в supabase/migrations/.
 - Перед завершением задачи: npm run lint и npm run build без ошибок.
 
 ## Инструменты

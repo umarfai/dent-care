@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { MenuIcon, Phone, XIcon } from "lucide-react"
 
+import { BookingButton } from "@/components/booking/BookingButton"
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Sheet,
@@ -19,7 +20,6 @@ import { cn } from "@/lib/utils"
 type MobileMenuProps = {
   items: { href: string; label: string }[]
   phone: { display: string; href: string }
-  bookingHref: string
   labels: {
     open: string
     close: string
@@ -31,7 +31,7 @@ type MobileMenuProps = {
 }
 
 // Бургер-меню для мобильного: выезжает справа (Sheet).
-export function MobileMenu({ items, phone, bookingHref, labels, languageSwitcher }: MobileMenuProps) {
+export function MobileMenu({ items, phone, labels, languageSwitcher }: MobileMenuProps) {
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
 
@@ -71,13 +71,9 @@ export function MobileMenu({ items, phone, bookingHref, labels, languageSwitcher
             <Phone />
             {phone.display}
           </a>
-          <Link
-            href={bookingHref}
-            onClick={close}
-            className={cn(buttonVariants({ size: "lg" }))}
-          >
+          <BookingButton onClick={close} className={cn(buttonVariants({ size: "lg" }))}>
             {labels.book}
-          </Link>
+          </BookingButton>
         </SheetFooter>
       </SheetContent>
     </Sheet>

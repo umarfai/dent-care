@@ -2,10 +2,10 @@ import { ArrowRight, Star } from "lucide-react"
 import Image from "next/image"
 import { getLocale, getTranslations } from "next-intl/server"
 
+import { BookingButton } from "@/components/booking/BookingButton"
 import { Container } from "@/components/layout/Container"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
-import { bookingHref } from "@/content/clinic"
 import { heroImage, stats } from "@/content/home"
 import { Link } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
@@ -35,10 +35,10 @@ export async function Hero() {
             {t("subtitle")}
           </p>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <Link href={bookingHref} className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")}>
+            <BookingButton className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")}>
               {t("cta")}
               <ArrowRight data-icon="inline-end" aria-hidden="true" />
-            </Link>
+            </BookingButton>
             <Link
               href="/#services"
               className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full sm:w-auto")}

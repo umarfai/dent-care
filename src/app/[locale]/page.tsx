@@ -1,5 +1,6 @@
 import { Advantages } from "@/components/sections/Advantages"
 import { BeforeAfter } from "@/components/sections/BeforeAfter"
+import { BookingSection } from "@/components/sections/BookingSection"
 import { Contacts } from "@/components/sections/Contacts"
 import { Doctors } from "@/components/sections/Doctors"
 import { Faq } from "@/components/sections/Faq"
@@ -17,6 +18,7 @@ export default function HomePage() {
       <BeforeAfter />
       <Reviews />
       <Faq />
+      <BookingSection />
       <Contacts />
     </>
   )

@@ -1,0 +1,27 @@
+import type { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
+
+import { Container } from "@/components/layout/Container"
+import { BookingCta } from "@/components/sections/BookingCta"
+import { PageHeader } from "@/components/sections/PageHeader"
+import { ReviewGrid } from "@/components/sections/ReviewGrid"
+import { reviews } from "@/content/reviews"
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("pages.reviews")
+  return { title: t("title"), description: t("description") }
+}
+
+export default async function ReviewsPage() {
+  const t = await getTranslations("pages.reviews")
+
+  return (
+    <>
+      <PageHeader title={t("title")} lead={t("lead")} />
+      <Container className="py-12 md:py-16">
+        <ReviewGrid items={reviews} />
+      </Container>
+      <BookingCta />
+    </>
+  )
+}

@@ -5,9 +5,12 @@ import { locale as rootLocale } from "next/root-params"
 import { hasLocale, NextIntlClientProvider } from "next-intl"
 import { getTranslations } from "next-intl/server"
 
+import { BookingProvider } from "@/components/booking/BookingProvider"
 import { Footer } from "@/components/layout/Footer"
 import { Header } from "@/components/layout/Header"
 import { MobileBar } from "@/components/layout/MobileBar"
+import { clinic } from "@/content/clinic"
+import { getServiceOptions } from "@/content/services"
 import { routing } from "@/i18n/routing"
 
 import "../globals.css"
@@ -25,7 +28,8 @@ export function generateStaticParams() {
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta")
   return {
-    title: t("title"),
+    // Внутренние страницы задают свой заголовок, название клиники добавляется само.
+    title: { default: t("title"), template: `%s — ${clinic.name}` },
     description: t("description"),
   }
 }
@@ -46,12 +50,14 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
           >
             {t("skipToContent")}
           </a>
-          <Header />
-          <main id="main" className="flex flex-1 flex-col">
-            {children}
-          </main>
-          <Footer />
-          <MobileBar />
+          <BookingProvider services={getServiceOptions(locale)}>
+            <Header />
+            <main id="main" className="flex flex-1 flex-col">
+              {children}
+            </main>
+            <Footer />
+            <MobileBar />
+          </BookingProvider>
         </NextIntlClientProvider>
       </body>
     </html>

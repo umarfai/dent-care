@@ -1,9 +1,9 @@
 import { Phone } from "lucide-react"
 import { getTranslations } from "next-intl/server"
 
+import { BookingButton } from "@/components/booking/BookingButton"
 import { buttonVariants } from "@/components/ui/button"
-import { bookingHref, clinic } from "@/content/clinic"
-import { Link } from "@/i18n/navigation"
+import { clinic } from "@/content/clinic"
 import { cn } from "@/lib/utils"
 
 // Липкая нижняя панель на мобильном: "Позвонить" | "Записаться". На планшете и десктопе скрыта.
@@ -17,9 +17,9 @@ export async function MobileBar() {
           <Phone />
           {t("call")}
         </a>
-        <Link href={bookingHref} className={cn(buttonVariants(), "w-full")}>
+        <BookingButton className={cn(buttonVariants(), "w-full")}>
           {t("book")}
-        </Link>
+        </BookingButton>
       </div>
     </div>
   )

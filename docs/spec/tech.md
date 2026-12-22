@@ -1,7 +1,7 @@
 # Технологии и структура
 
 ## Стек
-Next.js (App Router), TypeScript strict, Tailwind CSS, shadcn/ui, Framer Motion, Zod, react-hook-form, next-intl (языки), Playwright.
+Next.js (App Router), TypeScript strict, Tailwind CSS, shadcn/ui, Framer Motion, Zod, react-hook-form, next-intl (языки), Supabase (база данных), Playwright.
 
 ## Структура
 ```
@@ -13,8 +13,9 @@ src/
   components/sections/   блоки главной (Hero, Services, Doctors...)
   components/layout/     Header, Footer, MobileBar
   content/               services.ts, doctors.ts, prices.ts, reviews.ts, faq.ts, clinic.ts
-  lib/                   telegram.ts, validation.ts
+  lib/                   supabase.ts, bookings.ts, telegram.ts, validation.ts
   messages/              ru.json, kk.json
+supabase/migrations/     SQL-миграции
 tests/                   Playwright
 ```
 

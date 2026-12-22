@@ -1,10 +1,10 @@
 import { Clock, MapPin, Phone, Route } from "lucide-react"
 import { getLocale, getTranslations } from "next-intl/server"
 
+import { BookingButton } from "@/components/booking/BookingButton"
 import { Container } from "@/components/layout/Container"
 import { buttonVariants } from "@/components/ui/button"
-import { bookingHref, clinic } from "@/content/clinic"
-import { Link } from "@/i18n/navigation"
+import { clinic } from "@/content/clinic"
 import type { Locale } from "@/i18n/routing"
 import { cn } from "@/lib/utils"
 
@@ -58,9 +58,9 @@ export async function Contacts() {
             </dl>
 
             <div className="mt-auto flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
-              <Link href={bookingHref} className={cn(buttonVariants(), "w-full xl:w-auto")}>
+              <BookingButton className={cn(buttonVariants(), "w-full xl:w-auto")}>
                 {t("common.book")}
-              </Link>
+              </BookingButton>
               <a
                 href={clinic.map.routeHref}
                 target="_blank"

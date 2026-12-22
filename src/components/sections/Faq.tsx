@@ -1,16 +1,14 @@
-import { getLocale, getTranslations } from "next-intl/server"
+import { getTranslations } from "next-intl/server"
 
 import { Container } from "@/components/layout/Container"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { faq } from "@/content/home"
-import type { Locale } from "@/i18n/routing"
 
+import { FaqList } from "./FaqList"
 import { Reveal } from "./Reveal"
 import { SectionHeading } from "./SectionHeading"
 
 export async function Faq() {
   const t = await getTranslations("home.faq")
-  const locale = (await getLocale()) as Locale
 
   return (
     <section aria-labelledby="faq-title" className="bg-surface py-16 md:py-24">
@@ -18,14 +16,7 @@ export async function Faq() {
         <SectionHeading id="faq-title" title={t("title")} lead={t("lead")} className="md:block" />
 
         <Reveal>
-          <Accordion className="rounded-2xl bg-card px-6 shadow-soft ring-1 ring-border">
-            {faq.map((item) => (
-              <AccordionItem key={item.question.ru} value={item.question.ru}>
-                <AccordionTrigger className="text-lg">{item.question[locale]}</AccordionTrigger>
-                <AccordionContent className="leading-relaxed">{item.answer[locale]}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          <FaqList items={faq} />
         </Reveal>
       </Container>
     </section>

@@ -20,4 +20,4 @@
 - Задача отмечена в docs/tasks/README.md
 
 ## Следующая задача
-docs/tasks/06-booking.md
+docs/tasks/05a-supabase.md

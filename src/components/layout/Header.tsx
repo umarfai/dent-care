@@ -1,8 +1,9 @@
 import { Phone } from "lucide-react"
 import { getTranslations } from "next-intl/server"
 
+import { BookingButton } from "@/components/booking/BookingButton"
 import { buttonVariants } from "@/components/ui/button"
-import { bookingHref, clinic, navigation } from "@/content/clinic"
+import { clinic, navigation } from "@/content/clinic"
 import { Link } from "@/i18n/navigation"
 import { cn } from "@/lib/utils"
 
@@ -45,16 +46,13 @@ export async function Header() {
             <Phone className="size-4 text-brand" aria-hidden="true" />
             {clinic.phone.display}
           </a>
-          <Link href={bookingHref} className={cn(buttonVariants())}>
-            {t("common.book")}
-          </Link>
+          <BookingButton className={cn(buttonVariants())}>{t("common.book")}</BookingButton>
         </div>
 
         <div className="lg:hidden">
           <MobileMenu
             items={items}
             phone={clinic.phone}
-            bookingHref={bookingHref}
             labels={{
               open: t("nav.openMenu"),
               close: t("nav.closeMenu"),
