@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" fill="none">
+<rect width="1000" height="700" fill="#FFFFFF"/>
+<path d="M110 280c120-60 660-60 780 0-40 220-210 300-390 300S150 500 110 280z" fill="#7F1D1D" opacity=".85"/>
+<path d="M120 280c120-50 640-50 760 0v40c-120-30-640-30-760 0z" fill="#F4A3A8"/>
+<rect x="170" y="300" width="70" height="110" rx="22" fill="#EADBB5" transform="rotate(-6 205 360)"/>
+<rect x="250" y="314" width="70" height="130" rx="22" fill="#EADBB5" transform="rotate(5 285 374)"/>
+<rect x="330" y="294" width="70" height="130" rx="22" fill="#EADBB5" transform="rotate(-3 365 354)"/>
+<rect x="410" y="310" width="70" height="130" rx="22" fill="#EADBB5" transform="rotate(4 445 370)"/>
+<rect x="490" y="290" width="70" height="130" rx="22" fill="#EADBB5" transform="rotate(-5 525 350)"/>
+<rect x="570" y="308" width="70" height="130" rx="22" fill="#EADBB5" transform="rotate(3 605 368)"/>
+<rect x="650" y="316" width="70" height="130" rx="22" fill="#EADBB5" transform="rotate(6 685 376)"/>
+<rect x="730" y="296" width="70" height="110" rx="22" fill="#EADBB5" transform="rotate(-4 765 356)"/>
+<path d="M110 280c120-60 660-60 780 0" stroke="#E11D48" stroke-opacity=".45" stroke-width="18" stroke-linecap="round"/>
+</svg>
