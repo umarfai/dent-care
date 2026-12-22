@@ -1,4 +1,4 @@
-// Данные клиники. Пока заглушки (см. docs/TZ.md, "Статус данных") - заменить, когда пришлёт заказчик.
+// Данные клиники. Телефон настоящий, остальное - заглушки (см. docs/TZ.md, "Статус данных").
 import type { Locale } from "@/i18n/routing"
 
 export type Localized = Record<Locale, string>
@@ -7,8 +7,8 @@ export type FaqItem = { question: Localized; answer: Localized }
 export const clinic = {
   name: "Dent Care",
   phone: {
-    display: "+7 (700) 000-00-00",
-    href: "tel:+77000000000",
+    display: "+7 (778) 137-07-87",
+    href: "tel:+77781370787",
   },
   email: "info@dentcare.kz",
   address: {
@@ -34,7 +34,7 @@ export const clinic = {
   socials: [
     { name: "Instagram", href: "https://instagram.com/" },
     { name: "Telegram", href: "https://t.me/" },
-    { name: "WhatsApp", href: "https://wa.me/77000000000" },
+    { name: "WhatsApp", href: "https://wa.me/77781370787" },
   ],
 } as const
 

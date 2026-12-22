@@ -1,6 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 600" fill="none">
-<rect width="480" height="600" fill="#FEF3E2"/>
-<circle cx="240" cy="230" r="95" fill="#F59E0B" opacity=".28"/>
-<path d="M60 600c0-110 80-190 180-190s180 80 180 190z" fill="#F59E0B" opacity=".28"/>
-<path d="M190 420l50 70 50-70" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round" opacity=".9"/>
+<rect width="480" height="600" fill="#F6EDE1"/><circle cx="240" cy="260" r="205" fill="#EFDFCB"/>
+<circle cx="240" cy="98" r="40" fill="#4A2F22"/><path d="M152 240c0-84 36-126 88-126s88 42 88 126z" fill="#4A2F22"/>
+<path d="M205 310h70v70c0 22-70 22-70 0z" fill="#E2B592"/>
+<ellipse cx="160" cy="250" rx="13" ry="20" fill="#E2B592"/><ellipse cx="320" cy="250" rx="13" ry="20" fill="#E2B592"/>
+<path d="M162 215c0-60 34-92 78-92s78 32 78 92v40c0 54-38 94-78 94s-78-40-78-94z" fill="#F5D3B5"/>
+<ellipse cx="205" cy="247" rx="7" ry="8" fill="#2B2320"/><ellipse cx="275" cy="247" rx="7" ry="8" fill="#2B2320"/><path d="M191 243l-8-6M289 243l8-6" stroke="#2B2320" stroke-width="4" stroke-linecap="round"/>
+<path d="M188 224q17-10 33-3M259 221q16-7 33 3" stroke="#4A2F22" stroke-width="6" stroke-linecap="round"/>
+<path d="M241 252l-6 28q5 5 12 2" stroke="#E2B592" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M214 304q26 22 52 0" stroke="#C0625A" stroke-width="6" stroke-linecap="round"/>
+<path d="M50 600c0-120 34-182 112-206l43-18h70l43 18c78 24 112 86 112 206z" fill="#fff"/>
+<path d="M196 378l44 112 44-112z" fill="#0EA5A4"/><path d="M207 372l33 58 33-58z" fill="#E2B592"/>
+<path d="M196 378l-32 22 18 58-14 14 72 128 72-128-14-14 18-58-32-22-44 112z" fill="#F1F6F7" stroke="#D3E0E3" stroke-width="3" stroke-linejoin="round"/>
+<path d="M240 490v110M118 510v90M362 510v90" stroke="#D3E0E3" stroke-width="3"/>
+<path d="M302 530h44v40h-44z" fill="#F6FAFA" stroke="#D3E0E3" stroke-width="3"/><path d="M314 520v24" stroke="#0EA5A4" stroke-width="6" stroke-linecap="round"/>
+<path d="M158 238c-6-84 28-126 82-126s88 42 82 126c-8-40-30-66-82-72-52 6-74 32-82 72z" fill="#4A2F22"/><circle cx="160" cy="276" r="5" fill="#F59E0B"/><circle cx="320" cy="276" r="5" fill="#F59E0B"/>
 </svg>

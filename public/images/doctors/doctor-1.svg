@@ -1,6 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 600" fill="none">
-<rect width="480" height="600" fill="#E6F4F3"/>
-<circle cx="240" cy="230" r="95" fill="#0EA5A4" opacity=".28"/>
-<path d="M60 600c0-110 80-190 180-190s180 80 180 190z" fill="#0EA5A4" opacity=".28"/>
-<path d="M190 420l50 70 50-70" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round" opacity=".9"/>
+<rect width="480" height="600" fill="#DDF1F0"/><circle cx="240" cy="260" r="205" fill="#C6E7E5"/>
+<path d="M140 230c0-86 42-128 100-128s100 42 100 128v110c0 40-22 58-50 58H190c-28 0-50-18-50-58z" fill="#2A1D1A"/>
+<path d="M205 310h70v70c0 22-70 22-70 0z" fill="#DDAA84"/>
+<ellipse cx="160" cy="250" rx="13" ry="20" fill="#DDAA84"/><ellipse cx="320" cy="250" rx="13" ry="20" fill="#DDAA84"/>
+<path d="M162 215c0-60 34-92 78-92s78 32 78 92v40c0 54-38 94-78 94s-78-40-78-94z" fill="#F0C7A4"/>
+<ellipse cx="205" cy="247" rx="7" ry="8" fill="#2B2320"/><ellipse cx="275" cy="247" rx="7" ry="8" fill="#2B2320"/><path d="M191 243l-8-6M289 243l8-6" stroke="#2B2320" stroke-width="4" stroke-linecap="round"/>
+<path d="M188 224q17-10 33-3M259 221q16-7 33 3" stroke="#2A1D1A" stroke-width="6" stroke-linecap="round"/>
+<path d="M241 252l-6 28q5 5 12 2" stroke="#DDAA84" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M214 304q26 22 52 0" stroke="#B9574F" stroke-width="6" stroke-linecap="round"/>
+<path d="M50 600c0-120 34-182 112-206l43-18h70l43 18c78 24 112 86 112 206z" fill="#fff"/>
+<path d="M196 378l44 112 44-112z" fill="#0EA5A4"/><path d="M207 372l33 58 33-58z" fill="#DDAA84"/>
+<path d="M196 378l-32 22 18 58-14 14 72 128 72-128-14-14 18-58-32-22-44 112z" fill="#F1F6F7" stroke="#D3E0E3" stroke-width="3" stroke-linejoin="round"/>
+<path d="M240 490v110M118 510v90M362 510v90" stroke="#D3E0E3" stroke-width="3"/>
+<path d="M302 530h44v40h-44z" fill="#F6FAFA" stroke="#D3E0E3" stroke-width="3"/><path d="M314 520v24" stroke="#0EA5A4" stroke-width="6" stroke-linecap="round"/>
+<path d="M158 246c-6-88 28-134 82-134s88 46 82 134c-10-44-34-70-62-84-22 28-60 44-88 46-8 10-12 22-14 38z" fill="#2A1D1A"/>
 </svg>

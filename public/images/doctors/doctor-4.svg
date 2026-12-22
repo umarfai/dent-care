@@ -1,6 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 600" fill="none">
-<rect width="480" height="600" fill="#EEF2F7"/>
-<circle cx="240" cy="230" r="95" fill="#64748B" opacity=".28"/>
-<path d="M60 600c0-110 80-190 180-190s180 80 180 190z" fill="#64748B" opacity=".28"/>
-<path d="M190 420l50 70 50-70" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round" opacity=".9"/>
+<rect width="480" height="600" fill="#DDEFE8"/><circle cx="240" cy="260" r="205" fill="#C8E3D8"/>
+
+<path d="M205 310h70v70c0 22-70 22-70 0z" fill="#D09E77"/>
+<ellipse cx="160" cy="250" rx="13" ry="20" fill="#D09E77"/><ellipse cx="320" cy="250" rx="13" ry="20" fill="#D09E77"/>
+<path d="M162 215c0-60 34-92 78-92s78 32 78 92v40c0 54-38 94-78 94s-78-40-78-94z" fill="#E9BE98"/>
+<ellipse cx="205" cy="247" rx="7" ry="8" fill="#2B2320"/><ellipse cx="275" cy="247" rx="7" ry="8" fill="#2B2320"/>
+<path d="M188 224q17-10 33-3M259 221q16-7 33 3" stroke="#2B211D" stroke-width="8" stroke-linecap="round"/>
+<path d="M241 252l-6 28q5 5 12 2" stroke="#D09E77" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M214 304q26 22 52 0" stroke="#A5604D" stroke-width="6" stroke-linecap="round"/>
+<path d="M50 600c0-120 34-182 112-206l43-18h70l43 18c78 24 112 86 112 206z" fill="#fff"/>
+<path d="M196 378l44 112 44-112z" fill="#14807B"/><path d="M207 372l33 58 33-58z" fill="#D09E77"/>
+<path d="M196 378l-32 22 18 58-14 14 72 128 72-128-14-14 18-58-32-22-44 112z" fill="#F1F6F7" stroke="#D3E0E3" stroke-width="3" stroke-linejoin="round"/>
+<path d="M240 490v110M118 510v90M362 510v90" stroke="#D3E0E3" stroke-width="3"/>
+<path d="M302 530h44v40h-44z" fill="#F6FAFA" stroke="#D3E0E3" stroke-width="3"/><path d="M314 520v24" stroke="#0EA5A4" stroke-width="6" stroke-linecap="round"/>
+<path d="M158 228c-10-76 24-120 82-120 34 0 50 12 58 26 22 10 30 44 24 94l-9-3c-1-24-8-40-20-50-30-2-52-10-66-24-14 18-34 30-50 34-6 12-10 26-10 41z" fill="#2B211D"/><g stroke="#334155" stroke-width="5"><rect x="180" y="228" width="50" height="38" rx="15"/><rect x="250" y="228" width="50" height="38" rx="15"/><path d="M230 244q10-6 20 0"/></g>
 </svg>
