@@ -1,0 +1,76 @@
+import "server-only"
+
+import type { SupabaseClient } from "@supabase/supabase-js"
+import type { z } from "zod"
+
+import { getService } from "@/content/services"
+
+import type { BookingStatus, bookingFiltersSchema } from "./admin-validation"
+
+const pageSize = 50
+
+export type AdminBooking = {
+  id: string
+  createdAt: string
+  name: string
+  phone: string
+  service: string
+  preferredTime: string
+  locale: string
+  status: BookingStatus
+  note: string
+}
+
+export type BookingPage = { bookings: AdminBooking[]; hasMore: boolean }
+
+type Row = {
+  id: string
+  created_at: string
+  name: string
+  phone: string
+  service: string | null
+  preferred_time: string | null
+  locale: string
+  status: BookingStatus
+  note: string
+}
+
+// В базе номера вида +7701..., а искать могут и как 8701...: пробуем оба варианта.
+const phoneParts = (value: string) => {
+  const digits = value.replace(/\D/g, "")
+  if (!digits) return null
+  return digits.length > 1 && digits.startsWith("8") ? [digits, `+7${digits.slice(1)}`] : [digits]
+}
+
+export const listBookings = async (
+  supabase: SupabaseClient,
+  { status, from, to, phone, before }: z.output<typeof bookingFiltersSchema>
+): Promise<BookingPage> => {
+  const { data, error } = await supabase.rpc("list_bookings", {
+    p_status: status || null,
+    p_from: from || null,
+    p_to: to || null,
+    p_phones: phoneParts(phone),
+    p_before_at: before?.createdAt ?? null,
+    p_before_id: before?.id ?? null,
+    // Одна лишняя строка показывает, есть ли продолжение.
+    p_limit: pageSize + 1,
+  })
+  if (error) throw new Error(`Заявки не загружены, код ошибки: ${error.code || "нет"}`)
+
+  const rows = data as Row[]
+  return {
+    hasMore: rows.length > pageSize,
+    bookings: rows.slice(0, pageSize).map((row) => ({
+      id: row.id,
+      createdAt: row.created_at,
+      name: row.name,
+      phone: row.phone,
+      service: row.service ? (getService(row.service)?.title.ru ?? row.service) : "",
+      preferredTime: row.preferred_time ?? "",
+      locale: row.locale,
+      status: row.status,
+      note: row.note,
+    })),
+  }
+}

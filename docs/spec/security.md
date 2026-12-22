@@ -4,6 +4,7 @@
 - Supabase: RLS включён на всех таблицах, публичного доступа к заявкам нет (docs/spec/backend.md).
 - Валидация формы на сервере через Zod (клиентская — только для удобства).
 - Защита от спама: honeypot-поле + rate limit (не больше 5 заявок с IP в 10 минут; таблица booking_attempts, вместо IP хранится HMAC-отпечаток).
+- Админка: роль и второй фактор проверяют и сервер (requireAdmin), и сама база (is_admin). Вход и код: не больше 5 попыток за 10 минут. Телефон из поиска не попадает в адрес страницы.
 - Экранирование пользовательского текста перед отправкой в Telegram.
 - Заголовки безопасности в next.config: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy.
 - HTTPS (Vercel по умолчанию).

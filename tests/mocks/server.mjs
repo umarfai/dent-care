@@ -2,11 +2,26 @@
 import { createHmac } from "node:crypto"
 import { createServer } from "node:http"
 
-import { failingName, hangingName, limitedIp, mockPort, testKey } from "./config.mjs"
+import { authRoute, userFromRequest } from "./auth.mjs"
+import { failingName, hangingName, limitedIp, mockPort, patientEmail, testKey } from "./config.mjs"
 
 const bookings = []
 const messages = []
-const limitedHash = createHmac("sha256", testKey).update(limitedIp).digest("hex")
+const updates = []
+const hashOf = (key) => createHmac("sha256", testKey).update(key).digest("hex")
+const limitedHashes = [hashOf(limitedIp), hashOf(`login:${limitedIp}`)]
+
+// Заявки, которые видит админка. Список не меняется: тесты идут одновременно.
+const adminBookings = [
+  { n: 1, name: "Алия Тестова", phone: "+77011112233", service: "caries", status: "new", note: "" },
+  { n: 2, name: "Болат Тестов", phone: "+77055556677", service: null, status: "confirmed", note: "Перезвонить" },
+].map(({ n, ...booking }) => ({
+  id: `00000000-0000-4000-8000-00000000000${n}`,
+  created_at: `2026-12-2${n}T08:30:00.123456+00:00`,
+  preferred_time: null,
+  locale: "ru",
+  ...booking,
+}))
 
 const readJson = async (request) => {
   let body = ""
@@ -24,10 +39,28 @@ createServer(async (request, response) => {
 
   try {
     // Журнал, который читают тесты.
-    if (route === "GET /requests") return reply(200, { bookings, messages })
+    if (route === "GET /requests") return reply(200, { bookings, messages, updates })
 
     const body = await readJson(request)
-    if (route === "POST /rest/v1/rpc/take_booking_attempt") return reply(200, body.p_ip_hash !== limitedHash)
+    if (route === "POST /rest/v1/rpc/take_booking_attempt") return reply(200, !limitedHashes.includes(body.p_ip_hash))
+    if (pathname.startsWith("/auth/v1/")) return reply(...authRoute(request, body))
+    // Права здесь намеренно не проверяются: тесты должны поймать пропущенную проверку в самом сайте.
+    if (route === "GET /rest/v1/admins") {
+      const user = userFromRequest(request)
+      return reply(200, user && user.email !== patientEmail ? [{ user_id: user.id }] : [])
+    }
+    if (route === "POST /rest/v1/rpc/list_bookings") {
+      const found = adminBookings.filter(
+        ({ status, phone }) =>
+          (!body.p_status || status === body.p_status) &&
+          (!body.p_phones || body.p_phones.some((part) => phone.includes(part)))
+      )
+      return reply(200, found.reverse())
+    }
+    if (route === "POST /rest/v1/rpc/update_booking") {
+      updates.push(body)
+      return reply(204)
+    }
     if (route === "POST /rest/v1/bookings") {
       if (body.name === failingName) return reply(500, { code: "TEST", message: "Сбой для теста" })
       if (body.name === hangingName) return

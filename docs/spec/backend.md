@@ -21,14 +21,15 @@ Supabase (PostgreSQL) хранит заявки на запись. Telegram то
 | locale | text | ru или kk |
 | consent_at | timestamptz | not null, когда дано согласие |
 | status | text | new, confirmed, done, cancelled; default new |
+| note | text | заметка администратора, до 1000 символов |
 
 Ограничения задаются и в базе (check), не только в Zod. Индекс по created_at.
 
 ## Доступ
-- RLS включён, политик для anon и authenticated нет: из браузера таблица недоступна.
-- Запись только с сервера, через секретный ключ. Файл клиента начинается с import "server-only".
-- Переменные: SUPABASE_URL, SUPABASE_SECRET_KEY. Без префикса NEXT_PUBLIC_.
-- Администратор смотрит заявки и меняет статус в Supabase Table Editor.
+- RLS включён. Гость (anon) доступа не имеет. Читать заявки может только администратор из таблицы admins, вошедший со вторым фактором (is_admin()).
+- Новая заявка пишется только с сервера, через секретный ключ. Файл клиента начинается с import "server-only".
+- Переменные: SUPABASE_URL, SUPABASE_SECRET_KEY, SUPABASE_PUBLISHABLE_KEY (вход в админку). Без префикса NEXT_PUBLIC_.
+- Администратор работает с заявками в /admin. Изменения идут через функцию update_booking: она же пишет в журнал audit_log.
 
 ## Миграции
 Схема меняется только SQL-файлами в supabase/migrations/, файлы хранятся в git.

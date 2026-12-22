@@ -26,6 +26,8 @@ export default defineConfig({
       env: {
         SUPABASE_URL: mockUrl,
         SUPABASE_SECRET_KEY: testKey,
+        SUPABASE_PUBLISHABLE_KEY: "test-publishable-key",
+        SITE_URL: "",
         TELEGRAM_BOT_TOKEN: "test-token",
         TELEGRAM_CHAT_ID: testChatId,
       },

@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import { Manrope } from "next/font/google"
 import { notFound } from "next/navigation"
 import { locale as rootLocale } from "next/root-params"
 import { hasLocale, NextIntlClientProvider } from "next-intl"
@@ -12,15 +11,10 @@ import { MobileBar } from "@/components/layout/MobileBar"
 import { clinic } from "@/content/clinic"
 import { getServiceOptions } from "@/content/services"
 import { routing } from "@/i18n/routing"
+import { manrope } from "@/lib/fonts"
 import { siteUrl } from "@/lib/site"
 
 import "../globals.css"
-
-const manrope = Manrope({
-  variable: "--font-manrope",
-  subsets: ["latin", "cyrillic"],
-  display: "swap",
-})
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))

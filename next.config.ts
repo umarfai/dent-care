@@ -35,7 +35,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  headers: async () => [{ source: "/(.*)", headers: securityHeaders }],
+  headers: async () => [
+    { source: "/(.*)", headers: securityHeaders },
+    // Админка закрыта от поисковиков всегда, даже когда сайт открыт для них.
+    { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+  ],
   // Фото отдаются в лёгком формате: AVIF, а если браузер его не знает - WebP.
   images: { formats: ["image/avif", "image/webp"] },
   cacheComponents: true,
