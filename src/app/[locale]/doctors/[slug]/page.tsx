@@ -15,6 +15,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { doctors, getDoctor } from "@/content/doctors"
 import { services } from "@/content/services"
 import type { Locale } from "@/i18n/routing"
+import { pageMetadata } from "@/lib/seo"
 import { cn } from "@/lib/utils"
 
 // Страница целиком статическая: для неизвестного slug сервер сразу отдаёт код 404.
@@ -32,10 +33,11 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/doctors/
   }
 
   const locale = (await getLocale()) as Locale
-  return {
+  return pageMetadata({
+    path: `/doctors/${doctor.slug}`,
     title: `${doctor.name[locale]}, ${doctor.role[locale].toLowerCase()}`,
     description: doctor.about[locale],
-  }
+  })
 }
 
 export default async function DoctorPage({ params }: PageProps<"/[locale]/doctors/[slug]">) {
@@ -60,7 +62,6 @@ export default async function DoctorPage({ params }: PageProps<"/[locale]/doctor
               alt={t("home.doctors.photoAlt", { name })}
               fill
               loading="eager"
-              unoptimized
               sizes="384px"
               className="object-cover"
             />

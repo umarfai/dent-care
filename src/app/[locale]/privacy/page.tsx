@@ -6,10 +6,11 @@ import { PageHeader } from "@/components/sections/PageHeader"
 import { privacySections, privacyUpdated } from "@/content/privacy"
 import type { Locale } from "@/i18n/routing"
 import { formatDate } from "@/lib/format"
+import { pageMetadata } from "@/lib/seo"
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages.privacy")
-  return { title: t("title"), description: t("description") }
+  return pageMetadata({ path: "/privacy", title: t("title"), description: t("description") })
 }
 
 export default async function PrivacyPage() {

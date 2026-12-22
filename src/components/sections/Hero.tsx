@@ -11,8 +11,6 @@ import { Link } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
 import { cn } from "@/lib/utils"
 
-import { Reveal } from "./Reveal"
-
 export async function Hero() {
   const t = await getTranslations("home.hero")
   const locale = (await getLocale()) as Locale
@@ -57,19 +55,17 @@ export async function Hero() {
           </dl>
         </div>
 
-        <Reveal className="relative">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl shadow-lifted lg:aspect-[8/9]">
-            <Image
-              src={heroImage}
-              alt={t("imageAlt")}
-              fill
-              priority
-              unoptimized
-              sizes="(min-width: 1024px) 540px, 100vw"
-              className="object-cover"
-            />
-          </div>
-        </Reveal>
+        <div className="relative aspect-[4/3] overflow-hidden rounded-3xl shadow-lifted lg:aspect-[8/9]">
+          <Image
+            src={heroImage}
+            alt={t("imageAlt")}
+            fill
+            preload
+            fetchPriority="high"
+            sizes="(min-width: 1024px) 540px, 100vw"
+            className="object-cover"
+          />
+        </div>
       </Container>
     </section>
   )

@@ -6,10 +6,11 @@ import { BookingCta } from "@/components/sections/BookingCta"
 import { DoctorCard } from "@/components/sections/DoctorCard"
 import { PageHeader } from "@/components/sections/PageHeader"
 import { doctors } from "@/content/doctors"
+import { pageMetadata } from "@/lib/seo"
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages.doctors")
-  return { title: t("title"), description: t("description") }
+  return pageMetadata({ path: "/doctors", title: t("metaTitle"), description: t("description") })
 }
 
 export default async function DoctorsPage() {

@@ -9,10 +9,11 @@ import { PriceTable } from "@/components/sections/PriceTable"
 import { priceGroups } from "@/content/prices"
 import { Link } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
+import { pageMetadata } from "@/lib/seo"
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages.prices")
-  return { title: t("title"), description: t("description") }
+  return pageMetadata({ path: "/prices", title: t("metaTitle"), description: t("description") })
 }
 
 export default async function PricesPage() {

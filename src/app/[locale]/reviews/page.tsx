@@ -6,10 +6,11 @@ import { BookingCta } from "@/components/sections/BookingCta"
 import { PageHeader } from "@/components/sections/PageHeader"
 import { ReviewGrid } from "@/components/sections/ReviewGrid"
 import { reviews } from "@/content/reviews"
+import { pageMetadata } from "@/lib/seo"
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages.reviews")
-  return { title: t("title"), description: t("description") }
+  return pageMetadata({ path: "/reviews", title: t("metaTitle"), description: t("description") })
 }
 
 export default async function ReviewsPage() {

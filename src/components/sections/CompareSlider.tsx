@@ -29,9 +29,9 @@ export function CompareSlider({
 
   return (
     <div className="relative aspect-[10/7] overflow-hidden rounded-2xl bg-card shadow-soft ring-1 ring-border select-none">
-      <Image src={after} alt={afterAlt} fill unoptimized sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
+      <Image src={after} alt={afterAlt} fill sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
       <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}>
-        <Image src={before} alt={beforeAlt} fill unoptimized sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
+        <Image src={before} alt={beforeAlt} fill sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
       </div>
 
       <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-foreground/75 px-3 py-1 text-sm font-semibold text-background">

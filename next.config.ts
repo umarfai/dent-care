@@ -32,6 +32,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   headers: async () => [{ source: "/(.*)", headers: securityHeaders }],
+  // Фото отдаются в лёгком формате: AVIF, а если браузер его не знает - WebP.
+  images: { formats: ["image/avif", "image/webp"] },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

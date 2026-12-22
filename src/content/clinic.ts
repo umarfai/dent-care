@@ -11,17 +11,21 @@ export const clinic = {
     href: "tel:+77781370787",
   },
   email: "info@dentcare.kz",
+  city: { ru: "Алматы", kk: "Алматы" } satisfies Localized,
   address: {
     ru: "г. Алматы, ул. Примерная, 1",
     kk: "Алматы қ., Үлгі көшесі, 1",
   } satisfies Localized,
+  // weekdays и hours читают и поисковики: дни - по-английски, часы - строго "09:00–20:00" через тире.
   schedule: [
     {
       days: { ru: "Пн–Сб", kk: "Дс–Сб" } satisfies Localized,
+      weekdays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
       hours: "09:00–20:00",
     },
     {
       days: { ru: "Вс", kk: "Жс" } satisfies Localized,
+      weekdays: ["Sunday"],
       hours: "10:00–16:00",
     },
   ],

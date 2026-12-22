@@ -12,6 +12,7 @@ import { FaqList } from "@/components/sections/FaqList"
 import { PageHeader } from "@/components/sections/PageHeader"
 import { PriceTable } from "@/components/sections/PriceTable"
 import { SectionHeading } from "@/components/sections/SectionHeading"
+import { JsonLd } from "@/components/seo/JsonLd"
 import { buttonVariants } from "@/components/ui/button"
 import { doctors } from "@/content/doctors"
 import { getServicePrices } from "@/content/prices"
@@ -19,6 +20,7 @@ import { getService, services } from "@/content/services"
 import { Link } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
 import { formatPrice } from "@/lib/format"
+import { faqJsonLd, pageMetadata } from "@/lib/seo"
 import { cn } from "@/lib/utils"
 
 // Страница целиком статическая: для неизвестного slug сервер сразу отдаёт код 404.
@@ -36,7 +38,12 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/services
   }
 
   const locale = (await getLocale()) as Locale
-  return { title: service.title[locale], description: service.short[locale] }
+  const t = await getTranslations("pages.service")
+  return pageMetadata({
+    path: `/services/${service.slug}`,
+    title: t("metaTitle", { title: service.title[locale] }),
+    description: t("metaDescription", { text: service.short[locale], price: formatPrice(service.priceFrom) }),
+  })
 }
 
 export default async function ServicePage({ params }: PageProps<"/[locale]/services/[slug]">) {
@@ -50,6 +57,7 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
 
   return (
     <>
+      <JsonLd data={faqJsonLd(service.faq, locale)} />
       <PageHeader
         title={title}
         lead={service.short[locale]}
@@ -61,7 +69,6 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
               alt={t("pages.service.photoAlt", { title })}
               fill
               loading="eager"
-              unoptimized
               sizes="(min-width: 1024px) 500px, 100vw"
               className="object-cover"
             />

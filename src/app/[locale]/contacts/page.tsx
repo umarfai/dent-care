@@ -1,25 +1,31 @@
 import { Mail } from "lucide-react"
 import type { Metadata } from "next"
-import { getTranslations } from "next-intl/server"
+import { getLocale, getTranslations } from "next-intl/server"
 
 import { Container } from "@/components/layout/Container"
 import { BookingSection } from "@/components/sections/BookingSection"
 import { Contacts } from "@/components/sections/Contacts"
 import { PageHeader } from "@/components/sections/PageHeader"
+import { JsonLd } from "@/components/seo/JsonLd"
 import { buttonVariants } from "@/components/ui/button"
 import { clinic } from "@/content/clinic"
+import type { Locale } from "@/i18n/routing"
+import { dentistJsonLd, pageMetadata } from "@/lib/seo"
 import { cn } from "@/lib/utils"
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages.contacts")
-  return { title: t("title"), description: t("description") }
+  return pageMetadata({ path: "/contacts", title: t("metaTitle"), description: t("description") })
 }
 
 export default async function ContactsPage() {
   const t = await getTranslations("pages.contacts")
+  const meta = await getTranslations("meta")
+  const locale = (await getLocale()) as Locale
 
   return (
     <>
+      <JsonLd data={dentistJsonLd(locale, meta("description"))} />
       <PageHeader title={t("title")} lead={t("lead")} />
       <Contacts />
       <BookingSection />

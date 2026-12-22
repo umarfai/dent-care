@@ -19,7 +19,6 @@ export async function DoctorCard({ doctor }: { doctor: Doctor }) {
           src={doctor.photo}
           alt={t("photoAlt", { name: doctor.name[locale] })}
           fill
-          unoptimized
           sizes="(min-width: 1024px) 270px, (min-width: 768px) 50vw, 75vw"
           className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
         />
