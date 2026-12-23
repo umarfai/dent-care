@@ -16,6 +16,8 @@ const creditLink = (href: string | undefined, text: ReactNode) => (
 )
 
 export async function BeforeAfter() {
+  if (cases.length === 0) return null
+
   const t = await getTranslations("home.beforeAfter")
   const locale = (await getLocale()) as Locale
 

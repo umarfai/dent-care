@@ -21,7 +21,11 @@ export default async function ReviewsPage() {
     <>
       <PageHeader title={t("title")} lead={t("lead")} />
       <Container className="py-12 md:py-16">
-        <ReviewGrid items={reviews} />
+        {reviews.length > 0 ? (
+          <ReviewGrid items={reviews} />
+        ) : (
+          <p className="text-lg text-muted-foreground">{t("empty")}</p>
+        )}
       </Container>
       <BookingCta />
     </>

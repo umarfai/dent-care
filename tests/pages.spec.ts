@@ -49,3 +49,23 @@ test("несуществующий адрес показывает страни�
   expect(response?.status()).toBe(404)
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(messages.ru.pages.notFound.title)
 })
+
+// В группе списка <dl> могут стоять только <dt> и <dd>: иначе скринридер читает её неправильно.
+for (const path of ["", "/contacts", "/services/caries"]) {
+  test(`списки <dl> размечены правильно: /ru${path}`, async ({ page }) => {
+    await stubMap(page)
+    await page.goto(`/ru${path}`)
+
+    await expect(page.locator("dl").first()).toBeVisible()
+    await expect(page.locator("dl > :not(div, dt, dd), dl > div > :not(dt, dd)")).toHaveCount(0)
+  })
+}
+
+test("в данные для поисковиков не попадают соцсети-заглушки", async ({ page }) => {
+  await page.goto("/ru")
+  const data = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? "")
+
+  expect(data["@type"]).toBe("Dentist")
+  // В начальных данных нет ни одной настоящей страницы: только адреса соцсетей без имени и номер WhatsApp.
+  expect(data.sameAs).toEqual([])
+})

@@ -24,37 +24,37 @@ export async function Contacts() {
         <div className="grid gap-6 lg:grid-cols-[1fr_1.6fr]">
           <Reveal className="flex flex-col gap-6 rounded-2xl bg-card p-6 shadow-soft ring-1 ring-border md:p-8">
             <dl className="flex flex-col gap-6">
-              <div className="flex gap-4">
-                <MapPin className="mt-1 size-5 shrink-0 text-brand" aria-hidden="true" />
-                <div>
-                  <dt className="text-sm text-muted-foreground">{t("home.contacts.address")}</dt>
-                  <dd className="text-lg font-semibold">{clinic.address[locale]}</dd>
-                </div>
+              <div className="relative pl-9">
+                <dt className="text-sm text-muted-foreground">
+                  <MapPin className="absolute top-1 left-0 size-5 text-brand" aria-hidden="true" />
+                  {t("home.contacts.address")}
+                </dt>
+                <dd className="text-lg font-semibold">{clinic.address[locale]}</dd>
               </div>
-              <div className="flex gap-4">
-                <Phone className="mt-1 size-5 shrink-0 text-brand" aria-hidden="true" />
-                <div>
-                  <dt className="text-sm text-muted-foreground">{t("home.contacts.phone")}</dt>
-                  <dd>
-                    <a
-                      href={clinic.phone.href}
-                      className="inline-flex min-h-11 items-center rounded-md text-lg font-semibold outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
-                    >
-                      {clinic.phone.display}
-                    </a>
+              <div className="relative pl-9">
+                <dt className="text-sm text-muted-foreground">
+                  <Phone className="absolute top-1 left-0 size-5 text-brand" aria-hidden="true" />
+                  {t("home.contacts.phone")}
+                </dt>
+                <dd>
+                  <a
+                    href={clinic.phone.href}
+                    className="inline-flex min-h-11 items-center rounded-md text-lg font-semibold outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    {clinic.phone.display}
+                  </a>
+                </dd>
+              </div>
+              <div className="relative pl-9">
+                <dt className="text-sm text-muted-foreground">
+                  <Clock className="absolute top-1 left-0 size-5 text-brand" aria-hidden="true" />
+                  {t("home.contacts.schedule")}
+                </dt>
+                {clinic.schedule.map((row) => (
+                  <dd key={row.days.ru} className="text-lg font-semibold">
+                    {row.days[locale]}: {row.hours}
                   </dd>
-                </div>
-              </div>
-              <div className="flex gap-4">
-                <Clock className="mt-1 size-5 shrink-0 text-brand" aria-hidden="true" />
-                <div>
-                  <dt className="text-sm text-muted-foreground">{t("home.contacts.schedule")}</dt>
-                  {clinic.schedule.map((row) => (
-                    <dd key={row.days.ru} className="text-lg font-semibold">
-                      {row.days[locale]}: {row.hours}
-                    </dd>
-                  ))}
-                </div>
+                ))}
               </div>
             </dl>
 

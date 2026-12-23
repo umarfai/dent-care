@@ -45,8 +45,18 @@ export async function pageMetadata({ path, title, description }: PageMetadata): 
   }
 }
 
-// Данные клиники для поисковиков. Рейтинг и соцсети не указаны, пока на сайте заглушки (задача 15):
-// за выдуманные отзывы в разметке поисковики наказывают.
+// Страницы клиники в соцсетях. Ссылка без имени страницы (https://instagram.com/) - заглушка,
+// а wa.me - это номер для переписки, а не страница.
+const profileUrls = (socials: Clinic["socials"]) =>
+  socials
+    .map(({ href }) => href)
+    .filter((href) => {
+      const { hostname, pathname } = new URL(href)
+      return pathname !== "/" && hostname !== "wa.me"
+    })
+
+// Данные клиники для поисковиков. Рейтинг не указан, пока отзывы на сайте выдуманные (задача 15):
+// за такое в разметке поисковики наказывают.
 export const dentistJsonLd = (clinic: Clinic, locale: Locale, description: string) => ({
   "@context": "https://schema.org",
   "@type": "Dentist",
@@ -64,6 +74,7 @@ export const dentistJsonLd = (clinic: Clinic, locale: Locale, description: strin
     addressCountry: "KZ",
   },
   hasMap: clinic.map.routeHref,
+  sameAs: profileUrls(clinic.socials),
   openingHoursSpecification: clinic.schedule.map(({ weekdays, opens, closes }) => ({
     "@type": "OpeningHoursSpecification",
     dayOfWeek: weekdays,

@@ -79,22 +79,22 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
       >
         <dl className="flex flex-wrap gap-x-10 gap-y-4">
           {service.priceFrom === null ? null : (
-            <div className="flex gap-3">
-              <Wallet className="mt-1 size-5 shrink-0 text-brand" aria-hidden="true" />
-              <div>
-                <dt className="text-sm text-muted-foreground">{t("pages.service.price")}</dt>
-                <dd className="text-lg font-bold text-primary">
-                  {t("home.services.from", { price: formatPrice(service.priceFrom) })}
-                </dd>
-              </div>
+            <div className="relative pl-8">
+              <dt className="text-sm text-muted-foreground">
+                <Wallet className="absolute top-1 left-0 size-5 text-brand" aria-hidden="true" />
+                {t("pages.service.price")}
+              </dt>
+              <dd className="text-lg font-bold text-primary">
+                {t("home.services.from", { price: formatPrice(service.priceFrom) })}
+              </dd>
             </div>
           )}
-          <div className="flex gap-3">
-            <Clock className="mt-1 size-5 shrink-0 text-brand" aria-hidden="true" />
-            <div>
-              <dt className="text-sm text-muted-foreground">{t("pages.service.duration")}</dt>
-              <dd className="text-lg font-bold">{service.duration[locale]}</dd>
-            </div>
+          <div className="relative pl-8">
+            <dt className="text-sm text-muted-foreground">
+              <Clock className="absolute top-1 left-0 size-5 text-brand" aria-hidden="true" />
+              {t("pages.service.duration")}
+            </dt>
+            <dd className="text-lg font-bold">{service.duration[locale]}</dd>
           </div>
         </dl>
         <BookingButton service={service.slug} className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")}>
