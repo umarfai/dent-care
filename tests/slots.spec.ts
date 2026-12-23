@@ -80,6 +80,25 @@ test("пациент записывается на точное время", asy
   await expect(slot(page, "10:00")).toHaveCount(0)
 })
 
+test("после выбора видно только выбранное время, его можно изменить", async ({ page, isMobile }) => {
+  await openSlots(page, isMobile, dayFor(0, isMobile))
+  const radios = page.getByRole("dialog").getByRole("group", { name: t.slot }).getByRole("radio")
+  await slot(page, "09:30").click()
+  await expect(radios).toHaveCount(1)
+  await expect(radios).toBeChecked()
+
+  await page.getByRole("dialog").getByRole("button", { name: t.slotChange }).click()
+  await expect(slot(page, "14:00")).toBeVisible()
+  await expect(radios.and(page.locator(":checked"))).toHaveCount(0)
+
+  // С клавиатуры список остаётся открытым: стрелками можно дойти до любого времени.
+  await radios.first().focus()
+  await page.keyboard.press("ArrowDown")
+  await page.keyboard.press("ArrowDown")
+  await expect(radios.nth(2)).toBeChecked()
+  await expect(slot(page, "14:00")).toBeVisible()
+})
+
 const secondPage = async (browser: Browser, isMobile: boolean, viewport: { width: number; height: number } | null) =>
   (await browser.newContext({ baseURL: siteUrl, locale: "ru-RU", viewport: viewport ?? undefined, isMobile })).newPage()
 

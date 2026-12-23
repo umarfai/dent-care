@@ -1,9 +1,10 @@
 "use client"
 
-import { useEffect, useId, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 
 import { getFreeDays } from "@/app/actions/booking"
+import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import type { Locale } from "@/i18n/routing"
 import type { FreeDay } from "@/lib/calendar"
@@ -30,6 +31,10 @@ export function SlotPicker({ service, doctor, value, onChange, invalid, errorId,
   const id = useId()
   const [days, setDays] = useState<FreeDay[] | "failed" | null>(null)
   const [date, setDate] = useState("")
+  // Стрелки сразу выбирают соседнее время, поэтому при выборе с клавиатуры список не сворачиваем.
+  const byKeyboard = useRef(false)
+  const [keepOpen, setKeepOpen] = useState(false)
+  const timesRef = useRef<HTMLFieldSetElement>(null)
 
   useEffect(() => {
     let active = true
@@ -53,6 +58,8 @@ export function SlotPicker({ service, doctor, value, onChange, invalid, errorId,
   }
 
   const times = days.find((day) => day.date === date)?.times ?? []
+  const chosen = times.filter((time) => value === `${date}T${time}`)
+  const collapsed = chosen.length > 0 && !keepOpen
   return (
     <>
       <div className="flex flex-col gap-2">
@@ -71,10 +78,21 @@ export function SlotPicker({ service, doctor, value, onChange, invalid, errorId,
         />
       </div>
       {times.length > 0 ? (
-        <fieldset aria-describedby={errorId}>
+        <fieldset
+          ref={timesRef}
+          tabIndex={-1}
+          aria-describedby={errorId}
+          className="outline-none"
+          onKeyDown={() => {
+            byKeyboard.current = true
+          }}
+          onPointerDown={() => {
+            byKeyboard.current = false
+          }}
+        >
           <legend className="mb-2 text-base leading-none font-medium">{t("slot")}</legend>
           <div className="grid grid-cols-4 gap-2">
-            {times.map((time) => (
+            {(collapsed ? chosen : times).map((time) => (
               <label
                 key={time}
                 className="flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-input bg-background text-base font-medium hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
@@ -84,12 +102,27 @@ export function SlotPicker({ service, doctor, value, onChange, invalid, errorId,
                   name={`${id}-time`}
                   value={time}
                   checked={value === `${date}T${time}`}
-                  onChange={() => onChange(`${date}T${time}`)}
+                  onChange={() => {
+                    setKeepOpen(byKeyboard.current)
+                    onChange(`${date}T${time}`)
+                  }}
                   className="sr-only"
                 />
                 {time}
               </label>
             ))}
+            {collapsed ? (
+              <Button
+                variant="outline"
+                className="col-span-3 h-auto min-h-11"
+                onClick={() => {
+                  onChange("")
+                  timesRef.current?.focus()
+                }}
+              >
+                {t("slotChange")}
+              </Button>
+            ) : null}
           </div>
         </fieldset>
       ) : null}
