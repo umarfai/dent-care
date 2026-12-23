@@ -19,8 +19,15 @@ const save = async (page: Page, form: Page | Locator = page) => {
   await form.getByRole("button", { name: text.save, exact: true }).click()
 }
 
+const chooseLanguage = (area: Page | Locator, language: "ru" | "kk") => {
+  const page = "page" in area ? area.page() : area
+  return page.getByRole("button", { name: text.languageNames[language], exact: true }).click()
+}
+
 const fillBoth = async (area: Page | Locator, label: string, value: string) => {
+  await chooseLanguage(area, "ru")
   await area.getByLabel(`${label} ${text.languages.ru}`).fill(value)
+  await chooseLanguage(area, "kk")
   await area.getByLabel(`${label} ${text.languages.kk}`).fill(`${value} kk`)
 }
 
@@ -201,6 +208,29 @@ test("отзыв можно добавить и удалить", async ({ page }
   await page.getByRole("button", { name: text.reviews.delete }).click()
   await expect(page).toHaveURL("/admin/reviews")
   await expect.poll(async () => (await page.request.get("/ru/reviews")).text(), { timeout: 15_000 }).not.toContain(name)
+})
+
+test("в форме виден один язык, выбор сохраняется", async ({ page }) => {
+  await signIn(page)
+  await page.goto("/admin/doctors/aigerim-nurlanova")
+  const field = (language: "ru" | "kk") => page.getByLabel(`${text.doctors.name} ${text.languages[language]}`)
+  await expect(field("ru")).toBeVisible()
+  await expect(field("kk")).toBeHidden()
+
+  await chooseLanguage(page, "kk")
+  await expect(field("kk")).toBeVisible()
+  await expect(field("ru")).toBeHidden()
+  await page.reload()
+  await expect(field("kk")).toBeVisible()
+  await expect(field("ru")).toBeHidden()
+
+  // Пустое поле на скрытом языке: форма не сохраняется и сама открывает этот язык.
+  await field("kk").fill("")
+  await chooseLanguage(page, "ru")
+  await save(page)
+  await expect(field("kk")).toBeVisible()
+  await expect(field("kk")).toBeFocused()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 
 test("контакты клиники сохраняются", async ({ page }) => {

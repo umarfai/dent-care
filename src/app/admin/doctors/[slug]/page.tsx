@@ -22,7 +22,7 @@ const newDoctor: DoctorFields = {
 
 export default function DoctorPage({ params }: PageProps<"/admin/doctors/[slug]">) {
   return (
-    <AdminPage title={adminPages.doctor}>
+    <AdminPage title={adminPages.doctor} localized>
       {async ({ supabase }) => {
         const { slug } = await params
         const services = (await listServices(supabase)).map((item) => ({ slug: item.slug, title: item.title.ru }))

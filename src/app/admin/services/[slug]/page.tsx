@@ -24,7 +24,7 @@ const newService: ServiceFields = {
 
 export default function ServicePage({ params }: PageProps<"/admin/services/[slug]">) {
   return (
-    <AdminPage title={adminPages.service}>
+    <AdminPage title={adminPages.service} localized>
       {async ({ supabase }) => {
         const { slug } = await params
         if (slug === "new") {

@@ -9,7 +9,7 @@ const newReview = { name: "", rating: 5, date: "", text: { ru: "", kk: "" } }
 
 export default function ReviewPage({ params }: PageProps<"/admin/reviews/[id]">) {
   return (
-    <AdminPage title={adminPages.review}>
+    <AdminPage title={adminPages.review} localized>
       {async ({ supabase }) => {
         const { id } = await params
         if (id === "new") return <ReviewEditor id={null} initial={newReview} />

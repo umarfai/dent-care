@@ -3,6 +3,7 @@ import { redirect } from "next/navigation"
 import { type ReactNode, Suspense } from "react"
 
 import { signOut } from "@/app/actions/admin"
+import { ContentLanguageSwitch } from "@/components/admin/content-language"
 import { Container } from "@/components/layout/Container"
 import { ThemeToggle } from "@/components/layout/ThemeToggle"
 import { Button } from "@/components/ui/button"
@@ -11,11 +12,13 @@ import { type AdminSession, requireAdmin } from "@/lib/admin-auth"
 
 type AdminPageProps = {
   title: string
+  // На странице есть тексты на двух языках: показать переключатель.
+  localized?: boolean
   // Вызывается только после проверки роли.
   children: (session: AdminSession) => ReactNode | Promise<ReactNode>
 }
 
-async function Guarded({ title, children }: AdminPageProps) {
+async function Guarded({ title, localized, children }: AdminPageProps) {
   const session = await requireAdmin()
   if (!session) redirect("/admin/login")
 
@@ -25,6 +28,7 @@ async function Guarded({ title, children }: AdminPageProps) {
         <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
         <form action={signOut} className="flex flex-wrap items-center gap-3">
           <span className="text-sm break-all text-muted-foreground">{session.email}</span>
+          {localized ? <ContentLanguageSwitch /> : null}
           <ThemeToggle label={adminText.theme} />
           <Button type="submit" variant="outline">
             {adminText.signOut}

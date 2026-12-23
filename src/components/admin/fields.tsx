@@ -11,6 +11,7 @@ import {
   useTransition,
 } from "react"
 import Image from "next/image"
+import { flushSync } from "react-dom"
 
 import { type SaveResult, uploadPhoto } from "@/app/actions/content"
 import { Button } from "@/components/ui/button"
@@ -18,6 +19,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { contentText as text } from "@/content/admin"
 import { type Localized, photoMaxBytes } from "@/lib/content-schema"
+
+import { type ContentLanguage, contentLanguages, setContentLanguage, useContentLanguage } from "./content-language"
 
 // Общие поля для форм контента. Подсказки даёт браузер (required, maxLength), настоящая проверка - на сервере.
 
@@ -132,12 +135,23 @@ type LocalizedFieldProps = {
   rows?: number
 }
 
-// Один текст на двух языках. rows - высота большого поля, без него поле в одну строку.
+type TextControl = HTMLInputElement | HTMLTextAreaElement
+
+// Браузер не может показать подсказку у скрытого поля, и форма молча не сохранилась бы.
+// Поэтому, если на видимом языке всё заполнено, а на другом нет, сразу открываем другой.
+const revealInvalid = (control: TextControl, language: ContentLanguage) => {
+  const invalid = control.form?.querySelectorAll<TextControl>("input:invalid, textarea:invalid, select:invalid") ?? []
+  if ([...invalid].some((item) => !item.closest("[hidden]"))) return
+  flushSync(() => setContentLanguage(language))
+}
+
+// Один текст на двух языках, на экране - только выбранный в шапке. rows - высота большого поля, без него поле в одну строку.
 export function LocalizedField({ label, value, onChange, maxLength, rows }: LocalizedFieldProps) {
   const id = useId()
+  const language = useContentLanguage()
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      {(["ru", "kk"] as const).map((locale) => {
+    <>
+      {contentLanguages.map((locale) => {
         const props = {
           id: `${id}-${locale}`,
           lang: locale,
@@ -145,9 +159,10 @@ export function LocalizedField({ label, value, onChange, maxLength, rows }: Loca
           maxLength,
           value: value[locale],
           onChange: (event: { target: { value: string } }) => onChange({ ...value, [locale]: event.target.value }),
+          onInvalid: (event: { currentTarget: TextControl }) => revealInvalid(event.currentTarget, locale),
         }
         return (
-          <div key={locale} className="flex min-w-0 flex-col gap-2">
+          <div key={locale} hidden={locale !== language} className="flex min-w-0 flex-col gap-2 [&[hidden]]:hidden">
             <Label htmlFor={props.id}>
               {label} {text.languages[locale]}
             </Label>
@@ -155,7 +170,7 @@ export function LocalizedField({ label, value, onChange, maxLength, rows }: Loca
           </div>
         )
       })}
-    </div>
+    </>
   )
 }
 

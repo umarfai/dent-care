@@ -6,7 +6,7 @@ import { listPrices, listServices } from "@/lib/admin-content"
 
 export default function PricesPage() {
   return (
-    <AdminPage title={adminPages.prices}>
+    <AdminPage title={adminPages.prices} localized>
       {async ({ supabase }) => {
         const [services, prices] = await Promise.all([listServices(supabase), listPrices(supabase)])
         const groups = [
