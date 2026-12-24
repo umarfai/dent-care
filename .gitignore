@@ -44,3 +44,6 @@ Thumbs.db
 
 # локальные настройки Claude Code
 .claude/settings.local.json
+
+# временные файлы Supabase CLI
+supabase/.temp/
