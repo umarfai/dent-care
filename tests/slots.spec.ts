@@ -6,7 +6,7 @@ import { formatDay } from "@/lib/format"
 
 import seed from "../supabase/seed/content.json"
 
-import { forgeSession, signIn, siteUrl } from "./admin-helpers"
+import { forgeSession, openMenu, signIn, siteUrl } from "./admin-helpers"
 import { messages, openBookingForm, pickOption, randomDigits } from "./helpers"
 import { adminEmail, mockUrl, patientEmail } from "./mocks/config.mjs"
 
@@ -133,6 +133,7 @@ test("ручная запись занимает время, отмена осв
   const date = dayFor(2, isMobile)
   const name = `Пациент ${randomDigits()}`
   await signIn(page)
+  await openMenu(page)
   await page.getByRole("link", { name: adminPages.calendar }).click()
   await page.locator("summary", { hasText: calendarText.newTitle }).click()
   const form = page.getByRole("form", { name: calendarText.newTitle })
@@ -176,6 +177,7 @@ test("рабочие часы и отпуск врача меняют форму
   const [doctor, service] = isMobile ? ["marat-abenov", "kids"] : ["daniyar-seitkali", "implants"]
   const today = toClinicTime(new Date()).date
   await signIn(page)
+  await openMenu(page)
   await page.getByRole("link", { name: adminPages.schedule }).click()
   await page.getByLabel(scheduleText.doctor, { exact: true }).selectOption(doctor)
   const hours = page.getByRole("form", { name: scheduleText.hours })

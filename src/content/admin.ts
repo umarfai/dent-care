@@ -1,4 +1,16 @@
 // Тексты админки. Она только на русском, поэтому перевода нет.
+import {
+  CalendarDays,
+  Clock,
+  HeartPulse,
+  Inbox,
+  type LucideIcon,
+  MapPin,
+  Star,
+  Stethoscope,
+  Tag,
+} from "lucide-react"
+
 import type { BookingStatus } from "@/lib/admin-validation"
 import type { ServiceFields, weekdays } from "@/lib/content-schema"
 
@@ -6,6 +18,8 @@ export const adminText = {
   title: "Админка",
   loading: "Загружаем...",
   signOut: "Выйти",
+  openMenu: "Открыть меню",
+  closeMenu: "Закрыть меню",
   theme: "Сменить тему: светлая или тёмная",
   errorTitle: "Не получилось загрузить страницу",
   errorText: "Проверьте интернет и попробуйте ещё раз. Если не помогает, проверьте настройки Supabase.",
@@ -141,16 +155,29 @@ export const adminPages = {
   clinic: "Контакты",
 }
 
-export const adminSections = [
-  { href: "/admin", label: bookingsText.title },
-  { href: "/admin/calendar", label: adminPages.calendar },
-  { href: "/admin/schedule", label: adminPages.schedule },
-  { href: "/admin/services", label: adminPages.services },
-  { href: "/admin/prices", label: adminPages.prices },
-  { href: "/admin/doctors", label: adminPages.doctors },
-  { href: "/admin/reviews", label: adminPages.reviews },
-  { href: "/admin/clinic", label: adminPages.clinic },
+// Меню админки: группы и разделы.
+export const adminMenu: { title: string; items: { href: string; label: string; icon: LucideIcon }[] }[] = [
+  {
+    title: "Приём",
+    items: [
+      { href: "/admin", label: bookingsText.title, icon: Inbox },
+      { href: "/admin/calendar", label: adminPages.calendar, icon: CalendarDays },
+      { href: "/admin/schedule", label: adminPages.schedule, icon: Clock },
+    ],
+  },
+  {
+    title: "Сайт",
+    items: [
+      { href: "/admin/services", label: adminPages.services, icon: HeartPulse },
+      { href: "/admin/prices", label: adminPages.prices, icon: Tag },
+      { href: "/admin/doctors", label: adminPages.doctors, icon: Stethoscope },
+      { href: "/admin/reviews", label: adminPages.reviews, icon: Star },
+      { href: "/admin/clinic", label: adminPages.clinic, icon: MapPin },
+    ],
+  },
 ]
+
+export const adminSections = adminMenu.flatMap(({ items }) => items)
 
 export const contentText = {
   navLabel: "Разделы админки",

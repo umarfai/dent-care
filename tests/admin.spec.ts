@@ -2,7 +2,7 @@ import { expect, type Page, type Request, test } from "@playwright/test"
 
 import { bookingsText, loginText, statusLabels } from "@/content/admin"
 
-import { enterCode, enterPassword, forgeSession, signIn, siteUrl } from "./admin-helpers"
+import { enterCode, enterPassword, forgeSession, openMenu, signIn, siteUrl } from "./admin-helpers"
 import { collectErrors, pickOption } from "./helpers"
 import {
   adminEmail,
@@ -74,6 +74,7 @@ test("вход с кодом, неверный код и выход", async ({ p
   // На телефоне нет горизонтальной прокрутки.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
+  await openMenu(page)
   await page.getByRole("button", { name: "Выйти" }).click()
   await expect(page).toHaveURL("/admin/login")
   await expect(page.getByRole("heading", { name: loginText.title })).toBeVisible()

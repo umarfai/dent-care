@@ -1,6 +1,6 @@
 import { type BrowserContext, expect, type Page } from "@playwright/test"
 
-import { bookingsText, loginText } from "@/content/admin"
+import { adminText, bookingsText, loginText } from "@/content/admin"
 
 import { makeSession } from "./mocks/auth.mjs"
 import { adminCode, adminEmail, adminPassword, sitePort } from "./mocks/config.mjs"
@@ -23,6 +23,12 @@ export const signIn = async (page: Page, email = adminEmail) => {
   await enterPassword(page, email)
   await enterCode(page)
   await expect(page.getByRole("heading", { name: bookingsText.title, exact: true })).toBeVisible()
+}
+
+// На телефоне разделы и выход спрятаны в выезжающее меню.
+export const openMenu = async (page: Page) => {
+  const button = page.getByRole("button", { name: adminText.openMenu })
+  if (await button.isVisible()) await button.click()
 }
 
 // Cookie, которую злоумышленник мог бы собрать сам из настоящего токена Supabase.

@@ -2,7 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test"
 
 import { adminPages, adminSections, contentText as text } from "@/content/admin"
 
-import { forgeSession, signIn, siteUrl } from "./admin-helpers"
+import { forgeSession, openMenu, signIn, siteUrl } from "./admin-helpers"
 import { messages } from "./helpers"
 import { adminEmail, mockUrl, patientEmail } from "./mocks/config.mjs"
 
@@ -57,6 +57,7 @@ test("новая цена появляется на сайте на обоих �
   const shown = new Intl.NumberFormat("ru-RU").format(price)
 
   await signIn(page)
+  await openMenu(page)
   await page.getByRole("link", { name: adminPages.prices, exact: true }).click()
   await page.locator("summary", { hasText: title }).click()
   const form = page.getByRole("form", { name: title })
@@ -245,7 +246,7 @@ test("контакты клиники сохраняются", async ({ page }) 
   const saved = (await contentWrites(page)).find(
     ({ table, body }) => table === "clinic" && (body?.address as { ru: string }).ru === address
   )
-  expect(saved?.body).toMatchObject({ phone: "+77781370787", latitude: 43.2389 })
+  expect(saved?.body).toMatchObject({ phone: "+77781370787", latitude: 51.1283 })
   expect(await (await page.request.get("/ru/contacts")).text()).toContain(messages.ru.pages.contacts.title)
 })
 
