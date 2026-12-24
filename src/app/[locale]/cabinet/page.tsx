@@ -8,6 +8,7 @@ import { BookingButton } from "@/components/booking/BookingButton"
 import { BookingItem } from "@/components/cabinet/BookingItem"
 import { DeleteAccount } from "@/components/cabinet/DeleteAccount"
 import { LoginForm } from "@/components/cabinet/LoginForm"
+import { PastBookings } from "@/components/cabinet/PastBookings"
 import { ProfileForm } from "@/components/cabinet/ProfileForm"
 import { Container } from "@/components/layout/Container"
 import { PageHeader } from "@/components/sections/PageHeader"
@@ -77,14 +78,7 @@ async function Cabinet() {
             <p className="text-sm text-muted-foreground">{t("linkNote")}</p>
           </section>
           {past.length > 0 ? (
-            <section aria-labelledby="past" className="flex flex-col gap-4">
-              <h2 id="past" className="text-2xl font-bold tracking-tight">
-                {t("past")}
-              </h2>
-              {past.map((booking) => (
-                <BookingItem key={booking.id} booking={booking} phone={clinic.phone} upcoming={false} changeable={false} />
-              ))}
-            </section>
+            <PastBookings bookings={past} phone={clinic.phone} />
           ) : null}
         </div>
         <div className="flex min-w-0 flex-col gap-6">
@@ -105,7 +99,13 @@ export default async function CabinetPage() {
       <PageHeader title={t("title")} lead={t("lead")} />
       <Container className="py-12 md:py-16">
         <NextIntlClientProvider messages={{ booking, cabinet }}>
-          <Suspense fallback={<p role="status">{t("loading")}</p>}>
+          <Suspense
+            fallback={
+              <p role="status" className="flex min-h-64 items-center justify-center text-center text-lg text-muted-foreground">
+                {t("loading")}
+              </p>
+            }
+          >
             <Cabinet />
           </Suspense>
         </NextIntlClientProvider>

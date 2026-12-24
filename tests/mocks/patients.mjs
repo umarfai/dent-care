@@ -31,7 +31,7 @@ export const patientRoute = (request, body, user, bookings) => {
     return [201]
   }
   if (route === "POST /rpc/my_bookings") {
-    const mine = rows().filter((row) => user && row.patient_id === user.id)
+    const mine = rows().filter((row) => user && row.patient_id === user.id && !row.hidden)
     return [
       200,
       mine
@@ -55,6 +55,12 @@ export const patientRoute = (request, body, user, bookings) => {
     if (refusal) return refusal
     item.status = "cancelled"
     return [200, summary(item)]
+  }
+  if (route === "POST /rpc/hide_my_booking") {
+    const item = rows().find((row) => row.id === body.p_id && user && row.patient_id === user.id && !active(row))
+    if (!item) return missing
+    item.hidden = true
+    return [204]
   }
   if (route === "POST /rpc/move_patient_booking") {
     const { item, refusal } = find(body.p_id, body.p_patient)

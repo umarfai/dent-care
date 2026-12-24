@@ -143,6 +143,41 @@ test("пациент записывается, переносит и отмен�
   expect(texts[2]).toContain("отменил")
 })
 
+test("прошлые записи: видны три, остальные по кнопке, лишнюю можно удалить", async ({ page, context, isMobile }) => {
+  test.slow()
+  await forgePatient(context, newEmail())
+  const day = dayFor(5, isMobile)
+  for (const time of ["09:00", "11:00", "14:00", "16:00"]) {
+    await book(page, isMobile, day, time)
+    await page.goto("/ru/cabinet")
+    await upcoming(page).getByRole("button", { name: t.cancel }).click()
+    await upcoming(page).getByRole("button", { name: t.cancelYes }).click()
+    await expect(page.getByText(t.upcomingEmpty)).toBeVisible()
+  }
+
+  const past = page.getByRole("region", { name: t.past })
+  const cards = past.getByRole("article")
+  const more = past.getByRole("button", { name: t.more.replace("{count}", "1") })
+  await expect(cards).toHaveCount(3)
+  await more.click()
+  await expect(cards).toHaveCount(4)
+  await past.getByRole("button", { name: t.less }).click()
+  await expect(cards).toHaveCount(3)
+
+  const first = cards.filter({ hasText: "16:00" })
+  await first.getByRole("button", { name: t.hide }).click()
+  await first.getByRole("button", { name: t.hideNo }).click()
+  await expect(first).toHaveCount(1)
+  await first.getByRole("button", { name: t.hide }).click()
+  await first.getByRole("button", { name: t.hideYes }).click()
+  await expect(first).toHaveCount(0)
+  await expect(cards).toHaveCount(3)
+  await expect(more).toHaveCount(0)
+  await page.reload()
+  await expect(cards).toHaveCount(3)
+  await expect(first).toHaveCount(0)
+})
+
 test("запись гостя в кабинете не появляется, даже с тем же телефоном", async ({ page, context, isMobile }) => {
   const digits = await book(page, isMobile, dayFor(2, isMobile), "09:00")
   expect((await appointment(page, digits)).patient_id).toBeUndefined()

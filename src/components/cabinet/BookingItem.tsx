@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import { cancelBooking, moveBooking } from "@/app/actions/cabinet"
+import { cancelBooking, hideBooking, moveBooking } from "@/app/actions/cabinet"
 import { SlotPicker } from "@/components/booking/SlotPicker"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -25,7 +25,7 @@ type BookingItemProps = {
 export function BookingItem({ booking, phone, upcoming, changeable }: BookingItemProps) {
   const t = useTranslations("cabinet")
   const locale = useLocale() as Locale
-  const [panel, setPanel] = useState<"cancel" | "move" | null>(null)
+  const [panel, setPanel] = useState<"cancel" | "move" | "hide" | null>(null)
   const [slot, setSlot] = useState("")
   // Меняется, когда свободное время нужно загрузить заново.
   const [attempt, setAttempt] = useState(0)
@@ -77,6 +77,26 @@ export function BookingItem({ booking, phone, upcoming, changeable }: BookingIte
           <Button variant="outline" onClick={() => open("cancel")}>
             {t("cancel")}
           </Button>
+        </div>
+      ) : null}
+
+      {!upcoming && panel === null ? (
+        <Button variant="outline" className="self-start" onClick={() => open("hide")}>
+          {t("hide")}
+        </Button>
+      ) : null}
+
+      {panel === "hide" ? (
+        <div className="flex flex-col gap-3">
+          <p>{t("hideAsk")}</p>
+          <div className="flex flex-wrap gap-3">
+            <Button variant="destructive" disabled={pending} onClick={() => run(() => hideBooking(id))}>
+              {t("hideYes")}
+            </Button>
+            <Button variant="outline" disabled={pending} onClick={() => open(null)}>
+              {t("hideNo")}
+            </Button>
+          </div>
         </div>
       ) : null}
 

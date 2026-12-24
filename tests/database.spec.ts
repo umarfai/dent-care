@@ -192,6 +192,30 @@ test("пациент видит и меняет только свои запис
   await expect(asPatient(patientA, "select public.cancel_my_booking($1)", [mine])).rejects.toMatchObject(notFound)
 })
 
+test("пациент убирает из кабинета только свою прошлую или отменённую запись", async () => {
+  const hide = "select public.hide_my_booking($1)"
+  const visible = async (patient: string) =>
+    (await asPatient<{ id: string }>(patient, "select id from public.my_bookings()")).map(({ id }) => id)
+  const cancelled = await bookFor(patientA, 100)
+  const past = await bookFor(patientA, -100)
+
+  await expect(asPatient(patientA, hide, [cancelled])).rejects.toMatchObject(notFound)
+  await asPatient(patientA, "select public.cancel_my_booking($1)", [cancelled])
+  await expect(asPatient(patientB, hide, [cancelled])).rejects.toMatchObject(notFound)
+  await expect(as("anon", "", hide, [cancelled])).rejects.toMatchObject(denied)
+  expect(await visible(patientA)).toEqual(expect.arrayContaining([cancelled, past]))
+
+  await asPatient(patientA, hide, [cancelled])
+  await asPatient(patientA, hide, [past])
+  expect(await visible(patientA)).not.toContain(cancelled)
+  expect(await visible(patientA)).not.toContain(past)
+  // У администратора запись осталась. Если он вернёт её в работу, пациент снова её увидит.
+  expect(await statusOf(cancelled)).toBe("cancelled")
+  await asAdmin("select public.update_booking($1, 'confirmed')", [cancelled])
+  expect(await visible(patientA)).toContain(cancelled)
+  await asPatient(patientA, "select public.cancel_my_booking($1)", [cancelled])
+})
+
 test("за сутки до приёма отменить и перенести нельзя", async () => {
   const soon = await bookFor(patientA, 23)
   await expect(asPatient(patientA, "select public.cancel_my_booking($1)", [soon])).rejects.toMatchObject({ code: "DC024" })

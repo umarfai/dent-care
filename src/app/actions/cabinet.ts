@@ -153,6 +153,15 @@ export async function cancelBooking(id: string): Promise<CabinetResult> {
   })
 }
 
+// Убирает прошлую или отменённую запись из кабинета. У администратора она остаётся.
+export async function hideBooking(id: string): Promise<CabinetResult> {
+  return run("Запись не убрана:", async ({ supabase }) => {
+    if (!z.uuid().safeParse(id).success) return "invalid"
+    const { error } = await supabase.rpc("hide_my_booking", { p_id: id })
+    return error ? errorResult("Запись не убрана:", error.code) : "saved"
+  })
+}
+
 // Перенос на другое время к тому же врачу.
 export async function moveBooking(id: string, slot: string): Promise<CabinetResult> {
   return run("Запись не перенесена:", async ({ supabase, userId }) => {

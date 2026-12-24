@@ -25,6 +25,7 @@ Supabase (PostgreSQL) хранит заявки на запись и конте�
 | doctor, starts_at, ends_at | text, timestamptz | запись на точное время; у заявки «перезвоните мне» все три пустые |
 | source | text | site или admin (ручная запись) |
 | patient_id | uuid | кто записался, если вошёл в кабинет; у гостя пусто |
+| patient_hidden_at | timestamptz | когда пациент убрал запись из кабинета; администратор её видит |
 
 Ограничения задаются и в базе (check), не только в Zod. Индекс по created_at.
 
@@ -51,7 +52,7 @@ Supabase (PostgreSQL) хранит заявки на запись и конте�
 ## Кабинет
 - patients — имя и телефон пациента (RLS: только своя строка).
 - Записи пациент получает функцией my_bookings. Политики на bookings для него нет: она открыла бы и заметку администратора.
-- cancel_my_booking и delete_my_data вызывает сам пациент. move_patient_booking — только сервер: он проверяет рабочие часы.
+- cancel_my_booking, hide_my_booking и delete_my_data вызывает сам пациент. move_patient_booking — только сервер: он проверяет рабочие часы.
 - Чужая запись неотличима от несуществующей (P0002). Меньше 24 часов до приёма — код DC024.
 - Настройки Supabase Auth: регистрация включена, Confirm email и Secure email change включены (иначе возможен захват чужого кабинета), вход по телефону и анонимный выключены, код из 6 цифр на 10 минут, свой SMTP.
 - Письмо с кодом — supabase/templates/login-code.html. Вставить в оба шаблона: Confirm signup (первый вход) и Magic Link (следующие).
