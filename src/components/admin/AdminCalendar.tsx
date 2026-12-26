@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { useEffect, useRef, useState, useTransition } from "react"
 
 import { updateBooking } from "@/app/actions/admin"
 import { getCalendar } from "@/app/actions/calendar"
@@ -9,36 +9,44 @@ import { Button } from "@/components/ui/button"
 import { bookingsText, calendarText as text, statusLabels } from "@/content/admin"
 import type { Appointment, CalendarPage } from "@/lib/admin-calendar"
 import type { BookingStatus } from "@/lib/admin-validation"
-import { addDays, isDayOff, toClinicTime, weekdayOf } from "@/lib/calendar"
+import { addDays, adminDaysAhead, isDayOff, toClinicTime, weekdayOf } from "@/lib/calendar"
 import { formatDay } from "@/lib/format"
 import { formatPhone } from "@/lib/phone"
+import { cn } from "@/lib/utils"
 
 import { SelectField, TextField } from "./fields"
 import { type AddedBooking, type CalendarService, ManualBookingForm } from "./ManualBookingForm"
 
 type Doctor = { slug: string; name: string; hidden: boolean }
-type View = "day" | "week"
+type View = "all" | "day" | "week"
 
 type AdminCalendarProps = { today: string; firstPage: CalendarPage; doctors: Doctor[]; services: CalendarService[] }
 
-// День: столбец на каждого врача. Неделя: столбец на каждый день. На телефоне столбцы идут друг под другом.
+// Все записи и день: столбец на каждого врача. Неделя: столбец на каждый день. На телефоне столбцы идут друг под другом.
 export function AdminCalendar({ today, firstPage, doctors, services }: AdminCalendarProps) {
-  const [view, setView] = useState<View>("day")
+  const [view, setView] = useState<View>("all")
   const [date, setDate] = useState(today)
   const [doctor, setDoctor] = useState("")
   const [page, setPage] = useState(firstPage)
   // Записанные за это посещение: новая запись может быть на другой день, чем открыт в календаре.
   const [added, setAdded] = useState<AddedBooking[]>([])
+  // Карточка, к которой перешли кнопкой «Показать в календаре».
+  const [focused, setFocused] = useState<AddedBooking | null>(null)
+  const focusedRef = useRef<HTMLElement>(null)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
+
+  useEffect(() => {
+    if (focused) focusedRef.current?.scrollIntoView({ block: "center" })
+  }, [focused])
 
   const mondayOf = (value: string) => addDays(value, 1 - weekdayOf(value))
   const names = new Map(doctors.map(({ slug, name }) => [slug, name]))
   const titles = new Map(services.map(({ slug, title }) => [slug, title]))
 
   const fetchPage = async (nextView: View, nextDate: string) => {
-    const from = nextView === "day" ? nextDate : mondayOf(nextDate)
-    const to = nextView === "day" ? nextDate : addDays(from, 6)
+    const from = nextView === "week" ? mondayOf(nextDate) : nextDate
+    const to = addDays(from, { all: adminDaysAhead, day: 0, week: 6 }[nextView])
     const result = await getCalendar(doctors.map(({ slug }) => slug), from, to).catch(() => "failed" as const)
     if (typeof result === "string") return setError(bookingsText.errors[result])
     setError(null)
@@ -51,23 +59,26 @@ export function AdminCalendar({ today, firstPage, doctors, services }: AdminCale
     if (nextDate) startTransition(() => fetchPage(nextView, nextDate))
   }
 
-  const isSame = (item: AddedBooking, id: string) => {
-    const booking = page.appointments.find((row) => row.id === id)
-    if (booking?.doctor !== item.doctor) return false
-    const start = toClinicTime(booking.starts_at)
-    return start.date === item.date && start.time === item.time
+  // У врача не бывает двух записей на одно время, поэтому этого достаточно.
+  const isSame = (item: AddedBooking, { doctor: slug, starts_at }: Appointment) => {
+    const start = toClinicTime(starts_at)
+    return slug === item.doctor && start.date === item.date && start.time === item.time
   }
-  const showAdded = (item: AddedBooking) => {
-    if (doctor !== item.doctor) setDoctor("")
-    show("day", item.date)
-  }
+  // Показываем все записи, а не один день: иначе остальные пропали бы с экрана.
+  const showAdded = (item: AddedBooking) =>
+    startTransition(async () => {
+      await fetchPage("all", item.date < today ? item.date : today)
+      setDoctor("")
+      setFocused({ ...item })
+    })
 
   const setStatus = (id: string, status: BookingStatus) => {
     if (status === "cancelled" && !window.confirm(text.cancelConfirm)) return
+    const cancelled = page.appointments.find((item) => item.id === id)
     startTransition(async () => {
       const result = await updateBooking({ id, status, note: null }).catch(() => "failed" as const)
       if (typeof result === "string") return setError(bookingsText.errors[result])
-      if (status === "cancelled") setAdded((list) => list.filter((item) => !isSame(item, id)))
+      if (status === "cancelled") setAdded((list) => list.filter((item) => !cancelled || !isSame(item, cancelled)))
       await fetchPage(view, date)
     })
   }
@@ -82,7 +93,7 @@ export function AdminCalendar({ today, firstPage, doctors, services }: AdminCale
     .filter((item) => !doctor || item.doctor === doctor)
     .map((item) => ({ ...item, start: toClinicTime(item.starts_at), end: toClinicTime(item.ends_at) }))
   const columns =
-    view === "day"
+    view !== "week"
       ? doctors
           .filter(({ slug, hidden }) =>
             doctor ? slug === doctor : !hidden || appointments.some((item) => item.doctor === slug)
@@ -90,7 +101,7 @@ export function AdminCalendar({ today, firstPage, doctors, services }: AdminCale
           .map(({ slug, name }) => ({
             key: slug,
             title: name,
-            subtitle: hoursOf(slug, date),
+            subtitle: view === "day" ? hoursOf(slug, date) : "",
             items: appointments.filter((item) => item.doctor === slug),
           }))
       : Array.from({ length: 7 }, (_, index) => addDays(mondayOf(date), index)).map((day) => ({
@@ -106,7 +117,14 @@ export function AdminCalendar({ today, firstPage, doctors, services }: AdminCale
   }
 
   const card = (item: Appointment & { start: { date: string; time: string }; end: { time: string } }) => (
-    <article aria-label={item.name} className="flex flex-col gap-2 rounded-xl border border-border p-3">
+    <article
+      ref={focused && isSame(focused, item) ? focusedRef : undefined}
+      aria-label={item.name}
+      className={cn(
+        "flex flex-col gap-2 rounded-xl border border-border p-3",
+        focused && isSame(focused, item) && "border-primary ring-2 ring-primary"
+      )}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-bold">
           {formatDay(item.start.date, "ru")}, {item.start.time}–{item.end.time}
@@ -157,14 +175,16 @@ export function AdminCalendar({ today, firstPage, doctors, services }: AdminCale
           options={{ "": text.allDoctors, ...Object.fromEntries(names) }}
           onChange={setDoctor}
         />
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" disabled={pending} onClick={() => show(view, addDays(date, -step))}>
-            {text.previous}
-          </Button>
-          <Button variant="outline" disabled={pending} onClick={() => show(view, addDays(date, step))}>
-            {text.next}
-          </Button>
-        </div>
+        {view !== "all" ? (
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" disabled={pending} onClick={() => show(view, addDays(date, -step))}>
+              {text.previous}
+            </Button>
+            <Button variant="outline" disabled={pending} onClick={() => show(view, addDays(date, step))}>
+              {text.next}
+            </Button>
+          </div>
+        ) : null}
       </div>
 
       <details className="rounded-2xl bg-card shadow-soft">
@@ -179,7 +199,7 @@ export function AdminCalendar({ today, firstPage, doctors, services }: AdminCale
             refreshKey={page}
             onSaved={(booking) => {
               setAdded((list) => [booking, ...list])
-              // Остаёмся на открытом дне: иначе прежние записи пропали бы с экрана.
+              // Режим и дату не меняем: иначе прежние записи пропали бы с экрана.
               show(view, date)
             }}
           />
@@ -218,7 +238,7 @@ export function AdminCalendar({ today, firstPage, doctors, services }: AdminCale
       <div
         aria-busy={pending}
         className={
-          view === "day"
+          view !== "week"
             ? "grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
             : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         }

@@ -206,10 +206,19 @@ test("запись к другому врачу на другой день не 
   await expect(card(nameA)).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
-  // Даже если в календаре выбран другой врач, кнопка открывает нужную запись.
-  await page.getByLabel(calendarText.doctor, { exact: true }).first().selectOption("aigerim-nurlanova")
-  await added.getByRole("listitem").filter({ hasText: nameB }).getByRole("button").click()
+  // Обе записи на разные дни видны вместе, и кнопки не убирают ни одну, даже после дня и другого врача.
+  const showCard = (name: string) => added.getByRole("listitem").filter({ hasText: name }).getByRole("button").click()
   await expect(card(nameB)).toContainText("Пол: женский")
+  await page.getByLabel(calendarText.view).selectOption("day")
+  await expect(card(nameB)).toHaveCount(0)
+  await page.getByLabel(calendarText.doctor, { exact: true }).first().selectOption("aigerim-nurlanova")
+  for (const name of [nameB, nameA, nameB]) {
+    await showCard(name)
+    await expect(card(name)).toBeInViewport()
+    await expect(card(name)).toHaveClass(/ring-2/)
+    await expect(card(nameA)).toBeVisible()
+    await expect(card(nameB)).toBeVisible()
+  }
   page.once("dialog", (dialog) => dialog.accept())
   await card(nameB).getByRole("button", { name: calendarText.cancel }).click()
   await expect(card(nameB)).toHaveCount(0)

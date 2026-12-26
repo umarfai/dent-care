@@ -13,6 +13,9 @@ export const daysAhead = 30
 const slotStep = 30
 const leadMinutes = 60
 
+// На сколько дней вперёд админка показывает все записи сразу.
+export const adminDaysAhead = 365
+
 // Отменить и перенести запись в кабинете можно не позже чем за 24 часа. То же число - в базе (changeable_booking).
 export const changeHours = 24
 

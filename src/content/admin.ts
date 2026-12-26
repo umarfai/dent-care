@@ -69,7 +69,7 @@ export const bookingsText = {
 
 export const calendarText = {
   view: "Показать",
-  views: { day: "День", week: "Неделя" },
+  views: { all: "Все записи с этой даты", day: "День", week: "Неделя" },
   date: "Дата",
   doctor: "Врач",
   allDoctors: "Все врачи",
