@@ -163,9 +163,7 @@ export function LocalizedField({ label, value, onChange, maxLength, rows }: Loca
         }
         return (
           <div key={locale} hidden={locale !== language} className="flex min-w-0 flex-col gap-2 [&[hidden]]:hidden">
-            <Label htmlFor={props.id}>
-              {label} {text.languages[locale]}
-            </Label>
+            <Label htmlFor={props.id}>{label}</Label>
             {rows ? <textarea rows={rows} className={controlClass} {...props} /> : <Input {...props} />}
           </div>
         )
@@ -254,11 +252,12 @@ export function ListField<T extends object>({ title, items, onChange, create, ma
         >
           {children(item, (part) => onChange(items.map((old, i) => (i === index ? { ...old, ...part } : old))))}
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="ghost" disabled={index === 0} onClick={() => move(index, index - 1)}>
+            <Button size="sm" className="max-md:h-11" variant="ghost" disabled={index === 0} onClick={() => move(index, index - 1)}>
               {text.up}
             </Button>
             <Button
               size="sm"
+              className="max-md:h-11"
               variant="ghost"
               disabled={index === items.length - 1}
               onClick={() => move(index, index + 1)}
@@ -267,6 +266,7 @@ export function ListField<T extends object>({ title, items, onChange, create, ma
             </Button>
             <Button
               size="sm"
+              className="max-md:h-11"
               variant="destructive"
               onClick={() => {
                 setKeys(keys.filter((_, i) => i !== index))

@@ -17,9 +17,9 @@ export async function Hero() {
 
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden bg-surface">
-      <Container className="grid items-center gap-10 py-12 md:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:py-24">
+      <Container className="grid grid-cols-1 items-center gap-10 py-8 md:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:py-24">
         <div className="flex flex-col items-start gap-6">
-          <Badge variant="outline" className="gap-1.5 bg-background">
+          <Badge variant="outline" className="h-auto min-h-7 max-w-full shrink gap-1.5 bg-background whitespace-normal">
             <Star className="size-3.5 fill-warm text-warm" aria-hidden="true" />
             {t("badge")}
           </Badge>
@@ -45,7 +45,7 @@ export async function Hero() {
             </Link>
           </div>
 
-          <dl aria-label={t("statsLabel")} className="mt-4 grid w-full grid-cols-3 gap-4 border-t border-border pt-6 sm:max-w-lg">
+          <dl aria-label={t("statsLabel")} className="mt-4 grid w-full grid-cols-3 gap-3 sm:gap-4 border-t border-border pt-6 sm:max-w-lg">
             {stats.map((stat) => (
               <div key={stat.value} className="flex flex-col gap-1">
                 <dt className="order-2 text-sm leading-snug text-muted-foreground">{stat.label[locale]}</dt>

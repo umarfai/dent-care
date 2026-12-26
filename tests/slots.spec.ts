@@ -26,6 +26,13 @@ const chooseDay = async (page: Page, date: string) => {
   // Safari пишет день недели с большой буквы, поэтому регистр не важен.
   await pickOption(page, new RegExp(`^${formatDay(date, "ru")}$`, "i"))
 }
+const dayTitle = (page: Page, date: string) => page.getByText(new RegExp(`^${formatDay(date, "ru")}$`, "i")).first()
+const openForm = (page: Page) => page.getByRole("button", { name: calendarText.newTitle, exact: true }).click()
+const grid = (page: Page) => page.getByRole("region", { name: calendarText.grid })
+const block = (page: Page, name: string) => grid(page).getByRole("button", { name })
+const fitsScreen = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+const doctorName = (slug: string) => seed.doctors.find((item) => item.slug === slug)?.name.ru ?? ""
 const slot = (page: Page, time: string) => page.getByRole("dialog").getByText(time, { exact: true })
 
 const fillPatient = async (page: Page, name = "Тест") => {
@@ -135,19 +142,32 @@ test("ручная запись занимает время, отмена осв
   await signIn(page)
   await openMenu(page)
   await page.getByRole("link", { name: adminPages.calendar }).click()
-  await page.locator("summary", { hasText: calendarText.newTitle }).click()
+  await page.getByLabel(calendarText.date, { exact: true }).fill(date)
+  await expect(dayTitle(page, date)).toBeVisible()
+
+  // Нажали на пустую клетку: врач, день и время уже заполнены и остаются после выбора услуги.
+  const cell = (time: string) =>
+    grid(page).getByRole("button", { name: `${calendarText.newTitle}: ${doctorName("aigerim-nurlanova")}, ${time}` })
+  await cell("11:00").click()
   const form = page.getByRole("form", { name: calendarText.newTitle })
+  await expect(form.getByLabel(calendarText.doctor)).toHaveValue("aigerim-nurlanova")
+  await expect(form.getByLabel(calendarText.date)).toHaveValue(date)
+  await expect(form.getByLabel(calendarText.time)).toHaveValue("11:00")
   await form.getByLabel(calendarText.name).fill(name)
   await form.getByLabel(calendarText.phone).fill("8 701 000 00 00")
-  await form.getByLabel(calendarText.doctor).selectOption("aigerim-nurlanova")
   await form.getByLabel(calendarText.service).selectOption("caries")
   await expect(form.getByLabel(calendarText.minutes)).toHaveValue("60")
-  await form.getByLabel(calendarText.date).fill(date)
-  await form.getByLabel(calendarText.time).selectOption("11:00")
+  await expect(form.getByLabel(calendarText.time)).toHaveValue("11:00")
   await form.getByRole("button", { name: contentText.save }).click()
-  await expect(form.getByText(calendarText.results.saved)).toBeVisible()
+  await expect(form).toHaveCount(0)
+  await expect(page.getByRole("status").filter({ hasText: name })).toBeVisible()
+  await expect(block(page, name)).toBeVisible()
+  // Час приёма занимает две клетки по 40 пикселей.
+  expect((await block(page, name).boundingBox())?.height).toBeCloseTo(78, 0)
 
   // Поверх этой записи вторую сделать нельзя.
+  await openForm(page)
+  await form.getByLabel(calendarText.doctor).selectOption("aigerim-nurlanova")
   await form.getByLabel(calendarText.name).fill("Другой пациент")
   await form.getByLabel(calendarText.phone).fill("8 701 000 00 01")
   await expect(form.getByLabel(calendarText.time).getByRole("option", { name: "10:00" })).toHaveCount(1)
@@ -162,14 +182,17 @@ test("ручная запись занимает время, отмена осв
   await expect(slot(page, "11:00")).toHaveCount(0)
 
   await page.goto("/admin/calendar")
-  await page.getByLabel(calendarText.view).selectOption("week")
-  await page.getByLabel(calendarText.date).first().fill(date)
-  const card = page.getByRole("article", { name })
-  await expect(card).toContainText("11:00–12:00")
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await page.getByRole("button", { name: calendarText.views.week }).click()
+  await page.getByLabel(calendarText.date, { exact: true }).fill(date)
+  await block(page, name).click()
+  const details = page.getByRole("dialog")
+  await expect(details).toContainText("11:00–12:00")
+  await expect(details).toContainText(titleOf("caries"))
+  expect(await fitsScreen(page)).toBe(true)
   page.once("dialog", (dialog) => dialog.accept())
-  await card.getByRole("button", { name: calendarText.cancel }).click()
-  await expect(card).toHaveCount(0)
+  await details.getByRole("button", { name: calendarText.cancel }).click()
+  await expect(details).toHaveCount(0)
+  await expect(block(page, name)).toHaveCount(0)
 
   await openSlots(page, isMobile, date)
   await expect(slot(page, "11:00")).toBeVisible()
@@ -180,10 +203,11 @@ test("запись к другому врачу на другой день не 
   const [nameA, nameB] = [`Первый ${randomDigits()}`, `Второй ${randomDigits()}`]
   await signIn(page)
   await page.goto("/admin/calendar")
-  await page.getByLabel(calendarText.date, { exact: true }).first().fill(first)
-  await page.locator("summary", { hasText: calendarText.newTitle }).click()
+  await page.getByLabel(calendarText.date, { exact: true }).fill(first)
+  await expect(dayTitle(page, first)).toBeVisible()
   const form = page.getByRole("form", { name: calendarText.newTitle })
   const add = async (name: string, doctor: string, date: string, gender: string) => {
+    await openForm(page)
     await form.getByLabel(calendarText.name).fill(name)
     await form.getByLabel(calendarText.phone).fill("8 701 000 00 00")
     await form.getByLabel(calendarText.gender).selectOption(gender)
@@ -191,38 +215,46 @@ test("запись к другому врачу на другой день не 
     await form.getByLabel(calendarText.date).fill(date)
     await form.getByLabel(calendarText.time).selectOption("10:00")
     await form.getByRole("button", { name: contentText.save }).click()
-    await expect(form.getByText(calendarText.results.saved)).toBeVisible()
+    await expect(form).toHaveCount(0)
   }
-  const card = (name: string) => page.getByRole("article", { name })
+  const upcoming = page.getByRole("region", { name: calendarText.upcoming })
+  const row = (name: string) => upcoming.getByRole("listitem").filter({ hasText: name })
+  // Остальные тесты пишут в ту же базу, поэтому нужной строки может не быть среди первых десяти.
+  const expectRow = async (name: string) => {
+    const more = upcoming.getByRole("button", { name: calendarText.more })
+    while ((await row(name).count()) === 0 && (await more.isVisible())) await more.click()
+    await expect(row(name)).toBeVisible()
+  }
 
   await add(nameA, "aigerim-nurlanova", first, "m")
-  await expect(card(nameA)).toContainText(`${formatDay(first, "ru")}, 10:00–10:30`, { ignoreCase: true })
-  await expect(card(nameA)).toContainText("Пол: мужской")
-  await expect(card(nameA)).toContainText(calendarText.createdAt)
-
+  await expect(block(page, nameA)).toBeVisible()
   await add(nameB, "elena-kim", second, "f")
-  const added = page.getByRole("region", { name: calendarText.added })
-  await expect(added.getByRole("listitem")).toHaveCount(2)
-  await expect(card(nameA)).toBeVisible()
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await expect(page.getByRole("status").filter({ hasText: nameB })).toBeVisible()
+  // Открытый день не сменился, а в списке под сеткой видны обе записи.
+  await expect(block(page, nameA)).toBeVisible()
+  await expectRow(nameA)
+  await expectRow(nameB)
+  expect(await fitsScreen(page)).toBe(true)
 
-  // Обе записи на разные дни видны вместе, и кнопки не убирают ни одну, даже после дня и другого врача.
-  const showCard = (name: string) => added.getByRole("listitem").filter({ hasText: name }).getByRole("button").click()
-  await expect(card(nameB)).toContainText("Пол: женский")
-  await page.getByLabel(calendarText.view).selectOption("day")
-  await expect(card(nameB)).toHaveCount(0)
-  await page.getByLabel(calendarText.doctor, { exact: true }).first().selectOption("aigerim-nurlanova")
+  // Переход к одной записи не убирает из списка другую, даже если выбран другой врач.
+  await page.getByLabel(calendarText.doctor, { exact: true }).selectOption("elena-kim")
+  await expect(block(page, nameA)).toHaveCount(0)
+  await page.getByLabel(calendarText.doctor, { exact: true }).selectOption("")
   for (const name of [nameB, nameA, nameB]) {
-    await showCard(name)
-    await expect(card(name)).toBeInViewport()
-    await expect(card(name)).toHaveClass(/ring-2/)
-    await expect(card(nameA)).toBeVisible()
-    await expect(card(nameB)).toBeVisible()
+    await row(name).getByRole("button").click()
+    await expect(block(page, name)).toBeInViewport()
+    await expect(block(page, name)).toHaveClass(/ring-primary/)
+    await expect(row(nameA)).toBeVisible()
+    await expect(row(nameB)).toBeVisible()
   }
+  await block(page, nameB).click()
+  const details = page.getByRole("dialog")
+  await expect(details).toContainText("Пол: женский")
+  await expect(details).toContainText(calendarText.createdAt)
   page.once("dialog", (dialog) => dialog.accept())
-  await card(nameB).getByRole("button", { name: calendarText.cancel }).click()
-  await expect(card(nameB)).toHaveCount(0)
-  await expect(added.getByRole("listitem")).toHaveCount(1)
+  await details.getByRole("button", { name: calendarText.cancel }).click()
+  await expect(row(nameB)).toHaveCount(0)
+  await expect(row(nameA)).toBeVisible()
 })
 
 test("рабочие часы и отпуск врача меняют форму записи", async ({ page, isMobile }) => {
@@ -271,7 +303,7 @@ test("записать пациента в обход админки нельз�
   const name = `Проверка ${randomDigits()}`
   await signIn(page)
   await page.goto("/admin/calendar")
-  await page.locator("summary", { hasText: calendarText.newTitle }).click()
+  await openForm(page)
   const form = page.getByRole("form", { name: calendarText.newTitle })
   await form.getByLabel(calendarText.name).fill(name)
   await form.getByLabel(calendarText.phone).fill("8 701 000 00 00")
@@ -280,7 +312,7 @@ test("записать пациента в обход админки нельз�
   const sent = page.waitForRequest((request) => (request.postData() ?? "").includes(name))
   await form.getByRole("button", { name: contentText.save }).click()
   const original = await sent
-  await expect(form.getByText(calendarText.results.saved)).toBeVisible()
+  await expect(form).toHaveCount(0)
 
   const headers = {
     "next-action": original.headers()["next-action"],

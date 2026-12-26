@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 
 import { addDays, type CalendarData, freeDays, freeTimes, toClinicTime, toInstant, weekdayOf } from "@/lib/calendar"
+import { isWorking, placeItems, visibleHours } from "@/lib/calendar-grid"
 
 // Расчёт времени без браузера: одинаков для телефона и компьютера, поэтому проверяем один раз.
 test.beforeEach(({ isMobile }) => test.skip(isMobile))
@@ -59,4 +60,29 @@ test("даты считаются по часам клиники", () => {
   expect(toClinicTime("2026-12-24T20:30:00Z")).toEqual({ date: friday, time: "01:30" })
   expect(addDays("2026-12-31", 1)).toBe("2027-01-01")
   expect(weekdayOf("2026-12-27")).toBe(7)
+})
+
+test("сетка: одновременные записи делят ширину, остальные занимают весь столбец", () => {
+  const at = (item: string, from: number, to: number) => ({ item, from, to })
+  const placed = placeItems([at("в", 660, 690), at("а", 540, 600), at("б", 570, 630), at("г", 600, 630)])
+  expect(placed.map(({ item, lane, lanes }) => [item, lane, lanes])).toEqual([
+    ["а", 0, 2],
+    ["б", 1, 2],
+    ["г", 0, 2],
+    ["в", 0, 1],
+  ])
+})
+
+test("сетка: нерабочие клетки и видимые часы", () => {
+  const friday = { doctor: "a", weekday: 5, opens: "09:00", closes: "18:00", break_starts: "13:00", break_ends: "14:00" }
+  const calendar = { hours: [friday], days_off: [], busy: [] }
+  const date = "2027-01-08"
+  const working = [510, 540, 750, 780, 810, 840, 1050, 1080].filter((from) => isWorking(calendar, "a", date, from))
+  expect(working).toEqual([540, 750, 840, 1050])
+  const off = { id: "1", doctor: null, starts: date, ends: date }
+  expect(isWorking({ ...calendar, days_off: [off] }, "a", date, 540)).toBe(false)
+  expect(visibleHours(calendar, ["a"], [date], [])).toEqual({ from: 540, to: 1080 })
+  // Запись вне рабочего времени тоже должна быть видна.
+  expect(visibleHours(calendar, ["a"], [date], [{ from: 450, to: 480 }])).toEqual({ from: 420, to: 1080 })
+  expect(visibleHours(calendar, [], [date], [])).toEqual({ from: 540, to: 1080 })
 })

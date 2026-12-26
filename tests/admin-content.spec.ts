@@ -24,11 +24,17 @@ const chooseLanguage = (area: Page | Locator, language: "ru" | "kk") => {
   return page.getByRole("button", { name: text.languageNames[language], exact: true }).click()
 }
 
+// У обоих языков подпись одинаковая, видно только поле выбранного языка.
+const languageField = (area: Page | Locator, label: string, language: "ru" | "kk") => {
+  const page = "page" in area ? area.page() : area
+  return area.getByLabel(label, { exact: true }).and(page.locator(`[lang="${language}"]`))
+}
+
 const fillBoth = async (area: Page | Locator, label: string, value: string) => {
   await chooseLanguage(area, "ru")
-  await area.getByLabel(`${label} ${text.languages.ru}`).fill(value)
+  await languageField(area, label, "ru").fill(value)
   await chooseLanguage(area, "kk")
-  await area.getByLabel(`${label} ${text.languages.kk}`).fill(`${value} kk`)
+  await languageField(area, label, "kk").fill(`${value} kk`)
 }
 
 const uniqueNumber = () => Math.floor(Math.random() * 1e6) + 1e6
@@ -214,7 +220,7 @@ test("отзыв можно добавить и удалить", async ({ page }
 test("в форме виден один язык, выбор сохраняется", async ({ page }) => {
   await signIn(page)
   await page.goto("/admin/doctors/aigerim-nurlanova")
-  const field = (language: "ru" | "kk") => page.getByLabel(`${text.doctors.name} ${text.languages[language]}`)
+  const field = (language: "ru" | "kk") => languageField(page, text.doctors.name, language)
   await expect(field("ru")).toBeVisible()
   await expect(field("kk")).toBeHidden()
 
@@ -238,7 +244,7 @@ test("контакты клиники сохраняются", async ({ page }) 
   const address = `ул. Новая, ${uniqueNumber()}`
   await signIn(page)
   await page.goto("/admin/clinic")
-  await page.getByLabel(`${text.clinic.address} ${text.languages.ru}`).fill(address)
+  await languageField(page, text.clinic.address, "ru").fill(address)
   await save(page)
   await expect(page.getByText(text.results.saved)).toBeVisible()
 

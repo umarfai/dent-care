@@ -47,7 +47,13 @@ export function AdminPage(props: AdminPageProps) {
       />
       <Container className="flex flex-col gap-6 py-6 md:py-8">
         <main className="contents">
-          <Suspense fallback={<p role="status">{adminText.loading}</p>}>
+          <Suspense
+            fallback={
+              <p role="status" className="flex min-h-[60svh] items-center justify-center text-center text-lg text-muted-foreground">
+                {adminText.loading}
+              </p>
+            }
+          >
             <Guarded {...props} />
           </Suspense>
         </main>

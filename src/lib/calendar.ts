@@ -46,6 +46,9 @@ export const toClinicTime = (instant: Date | string) => {
 export const addDays = (date: string, days: number) =>
   new Date(Date.parse(date) + days * dayMs).toISOString().slice(0, 10)
 
+// Понедельник той же недели.
+export const mondayOf = (date: string) => addDays(date, 1 - weekdayOf(date))
+
 export const weekdayOf = (date: string) => new Date(date).getUTCDay() || 7
 
 // Открыта ли запись на эту дату.
@@ -54,8 +57,8 @@ export const isBookableDate = (date: string, now: Date) => {
   return !Number.isNaN(Date.parse(date)) && date >= today && date <= addDays(today, daysAhead)
 }
 
-const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
-const toTime = (minutes: number) =>
+export const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
+export const toTime = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`
 
 export const isDayOff = (daysOff: DayOff[], doctor: string, date: string) =>

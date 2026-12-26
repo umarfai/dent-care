@@ -29,3 +29,6 @@ export const formatDay = (value: string, locale: Locale) => {
   if (locale === "ru") return ruDate(date, { weekday: "short" })
   return `${date.getUTCDate()} ${kkMonths[date.getUTCMonth()]}, ${kkWeekdays[date.getUTCDay()]}`
 }
+
+// Неделя с понедельника: "21 декабря - 27 декабря 2026 г."
+export const formatWeek = (from: string, to: string) => `${ruDate(new Date(from), {})} - ${formatDate(to, "ru")}`

@@ -29,8 +29,8 @@ for (const locale of routing.locales) {
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1)
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
 
-      // null - размер экрана из настроек проекта. Планшет проверяем заодно с компьютером.
-      for (const width of isMobile ? [null] : [null, 768]) {
+      // null - размер экрана из настроек проекта. Узкий телефон и планшет проверяем заодно.
+      for (const width of isMobile ? [null, 360] : [null, 768]) {
         if (width) await page.setViewportSize({ width, height: 1024 })
         await expect
           .poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), {
@@ -42,6 +42,20 @@ for (const locale of routing.locales) {
     })
   }
 }
+
+// Блок обрезает лишнее сам, поэтому проверка на горизонтальный скролл такую ошибку не видит.
+test("на узком телефоне верх главной не обрезан", async ({ page }) => {
+  await stubMap(page)
+  await page.setViewportSize({ width: 320, height: 640 })
+  for (const locale of routing.locales) {
+    await page.goto(`/${locale}`)
+    const hero = page.locator("section").filter({ has: page.locator("#hero-title") })
+    for (const item of await hero.locator("h1, p, a, button, dd, dt, img").all()) {
+      const box = await item.boundingBox()
+      expect(box && box.x + box.width, await item.innerText()).toBeLessThanOrEqual(320)
+    }
+  }
+})
 
 test("несуществующий адрес показывает страницу 404", async ({ page }) => {
   const response = await page.goto("/ru/takoy-stranicy-net")

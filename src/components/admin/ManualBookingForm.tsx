@@ -13,12 +13,13 @@ export type CalendarService = { slug: string; title: string; minutes: number }
 
 export type AddedBooking = { name: string; doctor: string; date: string; time: string }
 
+// Что уже известно, когда форму открыли нажатием на сетку. exact - время вне списка свободного.
+export type BookingSlot = { doctor: string; date: string; time: string; exact: boolean }
+
 type ManualBookingFormProps = {
-  date: string
+  slot: BookingSlot
   doctors: { slug: string; name: string }[]
   services: CalendarService[]
-  // Меняется, когда календарь загружен заново: значит, свободное время могло измениться.
-  refreshKey: unknown
   onSaved: (added: AddedBooking) => void
 }
 
@@ -26,27 +27,22 @@ type ManualBookingFormProps = {
 const other = "other"
 type Loaded = { doctor: string; date: string; data: CalendarData | null; now: Date }
 
-export function ManualBookingForm({ date, doctors, services, refreshKey, onSaved }: ManualBookingFormProps) {
-  const empty = {
+export function ManualBookingForm({ slot, doctors, services, onSaved }: ManualBookingFormProps) {
+  const [fields, setFields] = useState({
     name: "",
     phone: "",
     gender: "" as "" | "m" | "f",
     service: "",
-    doctor: doctors[0]?.slug ?? "",
-    date,
-    time: "",
-    exact: false,
+    ...slot,
     minutes: "30",
     note: "",
-  }
-  const [fields, setFields] = useState(empty)
-  const set = (part: Partial<typeof empty>) => setFields((current) => ({ ...current, ...part }))
-  // Врач, день или длительность изменились: выбранное из списка время могло стать занятым.
-  const setSlot = (part: Partial<typeof empty>) =>
-    setFields((current) => ({ ...current, ...part, time: current.exact ? current.time : "" }))
+  })
+  const set = (part: Partial<typeof fields>) => setFields((current) => ({ ...current, ...part }))
 
   const { doctor, date: day } = fields
   const [loaded, setLoaded] = useState<Loaded | null>(null)
+  // Время успели занять: загружаем свободное заново.
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     if (!doctor || !day) return
     let active = true
@@ -58,11 +54,13 @@ export function ManualBookingForm({ date, doctors, services, refreshKey, onSaved
     return () => {
       active = false
     }
-  }, [doctor, day, refreshKey])
+  }, [doctor, day, attempt])
 
   const current = loaded?.doctor === doctor && loaded.date === day ? loaded : null
   const minutes = Number(fields.minutes)
   const times = current?.data && minutes >= 5 ? freeTimes(current.data, doctor, day, minutes, current.now) : []
+  // Врач, день или длительность изменились: выбранное из списка время могло стать занятым.
+  const time = fields.exact || times.includes(fields.time) ? fields.time : ""
   const timeHint = () => {
     if (!current) return text.loadingTimes
     if (!current.data) return text.timesFailed
@@ -73,14 +71,15 @@ export function ManualBookingForm({ date, doctors, services, refreshKey, onSaved
     <EditForm
       label={text.newTitle}
       messages={text.results}
-      save={() => createAppointment({ ...fields, minutes })}
-      onSaved={() => {
-        onSaved({ name: fields.name.trim(), doctor, date: day, time: fields.time })
-        setFields({ ...empty, doctor: fields.doctor, date: fields.date })
+      save={async () => {
+        const result = await createAppointment({ ...fields, time, minutes })
+        if (result === "taken") setAttempt((count) => count + 1)
+        return result
       }}
+      onSaved={() => onSaved({ name: fields.name.trim(), doctor, date: day, time })}
     >
       <p className="text-sm text-muted-foreground">{text.consentHint}</p>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <TextField label={text.name} maxLength={100} value={fields.name} onChange={(name) => set({ name })} />
         <TextField
           label={text.phone}
@@ -100,7 +99,7 @@ export function ManualBookingForm({ date, doctors, services, refreshKey, onSaved
           label={text.doctor}
           value={fields.doctor}
           options={Object.fromEntries(doctors.map(({ slug, name }) => [slug, name]))}
-          onChange={(next) => setSlot({ doctor: next })}
+          onChange={(next) => set({ doctor: next })}
         />
         <SelectField
           label={text.service}
@@ -108,28 +107,28 @@ export function ManualBookingForm({ date, doctors, services, refreshKey, onSaved
           options={{ "": text.noService, ...Object.fromEntries(services.map(({ slug, title }) => [slug, title])) }}
           onChange={(service) => {
             const length = services.find(({ slug }) => slug === service)?.minutes
-            if (length) setSlot({ service, minutes: String(length) })
+            if (length) set({ service, minutes: String(length) })
             else set({ service })
           }}
         />
-        <TextField label={text.date} type="date" value={fields.date} onChange={(value) => setSlot({ date: value })} />
+        <TextField label={text.date} type="date" value={fields.date} onChange={(value) => set({ date: value })} />
         <TextField
           label={text.minutes}
           type="number"
           min={5}
           max={480}
           value={fields.minutes}
-          onChange={(value) => setSlot({ minutes: value })}
+          onChange={(value) => set({ minutes: value })}
         />
         <SelectField
           label={text.time}
           required
-          value={fields.exact ? other : fields.time}
-          options={{ "": timeHint(), ...Object.fromEntries(times.map((time) => [time, time])), [other]: text.otherTime }}
+          value={fields.exact ? other : time}
+          options={{ "": timeHint(), ...Object.fromEntries(times.map((item) => [item, item])), [other]: text.otherTime }}
           onChange={(value) => set(value === other ? { exact: true, time: "" } : { exact: false, time: value })}
         />
         {fields.exact ? (
-          <TextField label={text.exactTime} type="time" value={fields.time} onChange={(time) => set({ time })} />
+          <TextField label={text.exactTime} type="time" value={time} onChange={(value) => set({ time: value })} />
         ) : null}
       </div>
       <div className="flex flex-col gap-2">
