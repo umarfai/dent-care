@@ -195,15 +195,18 @@ type SelectFieldProps<T extends string> = {
   value: T
   options: Record<T, string>
   onChange: (value: T) => void
+  // Не даёт сохранить форму, пока выбран пустой вариант.
+  required?: boolean
 }
 
-export function SelectField<T extends string>({ label, value, options, onChange }: SelectFieldProps<T>) {
+export function SelectField<T extends string>({ label, value, options, onChange, required }: SelectFieldProps<T>) {
   const id = useId()
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
       <select
         id={id}
+        required={required}
         value={value}
         onChange={(event) => onChange(event.target.value as T)}
         className={`${controlClass} h-11`}

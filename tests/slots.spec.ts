@@ -143,14 +143,17 @@ test("ручная запись занимает время, отмена осв
   await form.getByLabel(calendarText.service).selectOption("caries")
   await expect(form.getByLabel(calendarText.minutes)).toHaveValue("60")
   await form.getByLabel(calendarText.date).fill(date)
-  await form.getByLabel(calendarText.time).fill("11:00")
+  await form.getByLabel(calendarText.time).selectOption("11:00")
   await form.getByRole("button", { name: contentText.save }).click()
   await expect(form.getByText(calendarText.results.saved)).toBeVisible()
 
   // Поверх этой записи вторую сделать нельзя.
   await form.getByLabel(calendarText.name).fill("Другой пациент")
   await form.getByLabel(calendarText.phone).fill("8 701 000 00 01")
-  await form.getByLabel(calendarText.time).fill("11:15")
+  await expect(form.getByLabel(calendarText.time).getByRole("option", { name: "10:00" })).toHaveCount(1)
+  await expect(form.getByLabel(calendarText.time).getByRole("option", { name: "11:00" })).toHaveCount(0)
+  await form.getByLabel(calendarText.time).selectOption(calendarText.otherTime)
+  await form.getByLabel(calendarText.exactTime).fill("11:15")
   await form.getByRole("button", { name: contentText.save }).click()
   await expect(form.getByText(calendarText.results.taken)).toBeVisible()
 
@@ -170,6 +173,47 @@ test("ручная запись занимает время, отмена осв
 
   await openSlots(page, isMobile, date)
   await expect(slot(page, "11:00")).toBeVisible()
+})
+
+test("запись к другому врачу на другой день не убирает прежнюю с экрана", async ({ page, isMobile }) => {
+  const [first, second] = [dayFor(4, isMobile), dayFor(5, isMobile)]
+  const [nameA, nameB] = [`Первый ${randomDigits()}`, `Второй ${randomDigits()}`]
+  await signIn(page)
+  await page.goto("/admin/calendar")
+  await page.getByLabel(calendarText.date, { exact: true }).first().fill(first)
+  await page.locator("summary", { hasText: calendarText.newTitle }).click()
+  const form = page.getByRole("form", { name: calendarText.newTitle })
+  const add = async (name: string, doctor: string, date: string, gender: string) => {
+    await form.getByLabel(calendarText.name).fill(name)
+    await form.getByLabel(calendarText.phone).fill("8 701 000 00 00")
+    await form.getByLabel(calendarText.gender).selectOption(gender)
+    await form.getByLabel(calendarText.doctor).selectOption(doctor)
+    await form.getByLabel(calendarText.date).fill(date)
+    await form.getByLabel(calendarText.time).selectOption("10:00")
+    await form.getByRole("button", { name: contentText.save }).click()
+    await expect(form.getByText(calendarText.results.saved)).toBeVisible()
+  }
+  const card = (name: string) => page.getByRole("article", { name })
+
+  await add(nameA, "aigerim-nurlanova", first, "m")
+  await expect(card(nameA)).toContainText(`${formatDay(first, "ru")}, 10:00–10:30`, { ignoreCase: true })
+  await expect(card(nameA)).toContainText("Пол: мужской")
+  await expect(card(nameA)).toContainText(calendarText.createdAt)
+
+  await add(nameB, "elena-kim", second, "f")
+  const added = page.getByRole("region", { name: calendarText.added })
+  await expect(added.getByRole("listitem")).toHaveCount(2)
+  await expect(card(nameA)).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+
+  // Даже если в календаре выбран другой врач, кнопка открывает нужную запись.
+  await page.getByLabel(calendarText.doctor, { exact: true }).first().selectOption("aigerim-nurlanova")
+  await added.getByRole("listitem").filter({ hasText: nameB }).getByRole("button").click()
+  await expect(card(nameB)).toContainText("Пол: женский")
+  page.once("dialog", (dialog) => dialog.accept())
+  await card(nameB).getByRole("button", { name: calendarText.cancel }).click()
+  await expect(card(nameB)).toHaveCount(0)
+  await expect(added.getByRole("listitem")).toHaveCount(1)
 })
 
 test("рабочие часы и отпуск врача меняют форму записи", async ({ page, isMobile }) => {
@@ -223,7 +267,7 @@ test("записать пациента в обход админки нельз�
   await form.getByLabel(calendarText.name).fill(name)
   await form.getByLabel(calendarText.phone).fill("8 701 000 00 00")
   await form.getByLabel(calendarText.date).fill(date)
-  await form.getByLabel(calendarText.time).fill("09:00")
+  await form.getByLabel(calendarText.time).selectOption("09:00")
   const sent = page.waitForRequest((request) => (request.postData() ?? "").includes(name))
   await form.getByRole("button", { name: contentText.save }).click()
   const original = await sent

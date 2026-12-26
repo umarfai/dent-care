@@ -108,6 +108,13 @@ test("ручная запись, расписание и отпуск попад
     asAdmin(create, [doctor, "2027-03-01T16:30:00+05:00", "2027-03-01T17:30:00+05:00"])
   ).rejects.toMatchObject(overlap)
 
+  // Пол можно указать, но только м или ж.
+  const withGender = "select public.admin_create_booking('Тест', '+77010000000', null, $1, $2, $3, '', $4) as id"
+  const evening = [doctor, "2027-04-01T16:00:00+05:00", "2027-04-01T17:00:00+05:00"]
+  await expect(asAdmin(withGender, [...evening, "x"])).rejects.toMatchObject({ code: "23514" })
+  const [{ id }] = await asAdmin<{ id: string }>(withGender, [...evening, "f"])
+  expect(await asAdmin("select gender from public.bookings where id = $1", [id])).toEqual([{ gender: "f" }])
+
   const hours = { weekday: 1, opens: "09:00", closes: "18:00", break_starts: null, break_ends: null }
   await asAdmin("select public.save_doctor_hours($1, $2)", [doctor, JSON.stringify([hours])])
   await asAdmin("insert into public.days_off (doctor, starts, ends) values (null, '2027-03-08', '2027-03-08')")

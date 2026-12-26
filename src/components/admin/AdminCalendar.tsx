@@ -14,7 +14,7 @@ import { formatDay } from "@/lib/format"
 import { formatPhone } from "@/lib/phone"
 
 import { SelectField, TextField } from "./fields"
-import { type CalendarService, ManualBookingForm } from "./ManualBookingForm"
+import { type AddedBooking, type CalendarService, ManualBookingForm } from "./ManualBookingForm"
 
 type Doctor = { slug: string; name: string; hidden: boolean }
 type View = "day" | "week"
@@ -27,6 +27,8 @@ export function AdminCalendar({ today, firstPage, doctors, services }: AdminCale
   const [date, setDate] = useState(today)
   const [doctor, setDoctor] = useState("")
   const [page, setPage] = useState(firstPage)
+  // Записанные за это посещение: новая запись может быть на другой день, чем открыт в календаре.
+  const [added, setAdded] = useState<AddedBooking[]>([])
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
@@ -49,11 +51,23 @@ export function AdminCalendar({ today, firstPage, doctors, services }: AdminCale
     if (nextDate) startTransition(() => fetchPage(nextView, nextDate))
   }
 
+  const isSame = (item: AddedBooking, id: string) => {
+    const booking = page.appointments.find((row) => row.id === id)
+    if (booking?.doctor !== item.doctor) return false
+    const start = toClinicTime(booking.starts_at)
+    return start.date === item.date && start.time === item.time
+  }
+  const showAdded = (item: AddedBooking) => {
+    if (doctor !== item.doctor) setDoctor("")
+    show("day", item.date)
+  }
+
   const setStatus = (id: string, status: BookingStatus) => {
     if (status === "cancelled" && !window.confirm(text.cancelConfirm)) return
     startTransition(async () => {
       const result = await updateBooking({ id, status, note: null }).catch(() => "failed" as const)
       if (typeof result === "string") return setError(bookingsText.errors[result])
+      if (status === "cancelled") setAdded((list) => list.filter((item) => !isSame(item, id)))
       await fetchPage(view, date)
     })
   }
@@ -86,11 +100,16 @@ export function AdminCalendar({ today, firstPage, doctors, services }: AdminCale
           items: appointments.filter((item) => item.start.date === day),
         }))
 
-  const card = (item: Appointment & { start: { time: string }; end: { time: string } }) => (
+  const createdText = (instant: string) => {
+    const created = toClinicTime(instant)
+    return `${formatDay(created.date, "ru")}, ${created.time}`
+  }
+
+  const card = (item: Appointment & { start: { date: string; time: string }; end: { time: string } }) => (
     <article aria-label={item.name} className="flex flex-col gap-2 rounded-xl border border-border p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-bold">
-          {item.start.time}–{item.end.time}
+          {formatDay(item.start.date, "ru")}, {item.start.time}–{item.end.time}
         </span>
         <Badge variant={item.status === "new" ? "warm" : "secondary"}>{statusLabels[item.status]}</Badge>
       </div>
@@ -98,11 +117,19 @@ export function AdminCalendar({ today, firstPage, doctors, services }: AdminCale
       <a href={`tel:${item.phone}`} className="w-fit py-1 text-primary underline underline-offset-4">
         {formatPhone(item.phone.slice(2))}
       </a>
+      {item.gender ? (
+        <p className="text-sm">
+          {text.gender}: {text.genders[item.gender].toLowerCase()}
+        </p>
+      ) : null}
       {item.service ? <p className="text-sm">{titles.get(item.service) ?? item.service}</p> : null}
       {view === "week" && !doctor ? (
         <p className="text-sm text-muted-foreground">{names.get(item.doctor) ?? item.doctor}</p>
       ) : null}
       {item.note ? <p className="text-sm break-words whitespace-pre-line">{item.note}</p> : null}
+      <p className="text-sm text-muted-foreground">
+        {text.createdAt}: {createdText(item.created_at)}
+      </p>
       <div className="flex flex-wrap gap-2">
         {item.status === "new" ? (
           <Button variant="secondary" disabled={pending} onClick={() => setStatus(item.id, "confirmed")}>
@@ -149,10 +176,38 @@ export function AdminCalendar({ today, firstPage, doctors, services }: AdminCale
             date={date}
             doctors={doctors}
             services={services}
-            onSaved={(saved) => show(view, saved)}
+            refreshKey={page}
+            onSaved={(booking) => {
+              setAdded((list) => [booking, ...list])
+              // Остаёмся на открытом дне: иначе прежние записи пропали бы с экрана.
+              show(view, date)
+            }}
           />
         ) : null}
       </details>
+
+      {added.length > 0 ? (
+        <section aria-label={text.added} className="flex flex-col gap-3 rounded-2xl bg-card p-4 shadow-soft md:p-6">
+          <h2 className="text-lg font-bold">{text.added}</h2>
+          <ul className="flex flex-col gap-3">
+            {added.map((item) => (
+              <li
+                key={`${item.doctor} ${item.date} ${item.time}`}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3"
+              >
+                <p className="min-w-0 break-words">
+                  <span className="font-semibold">{item.name}</span>
+                  <br />
+                  {names.get(item.doctor) ?? item.doctor}, {formatDay(item.date, "ru")}, {item.time}
+                </p>
+                <Button variant="outline" disabled={pending} onClick={() => showAdded(item)}>
+                  {text.showAdded}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {error ? (
         <p role="alert" className="rounded-md bg-destructive/10 p-4 text-sm">

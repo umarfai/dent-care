@@ -77,6 +77,7 @@ export async function createAppointment(input: ManualBooking): Promise<SaveResul
       p_starts_at: startsAt.toISOString(),
       p_ends_at: new Date(startsAt.getTime() + value.minutes * 60_000).toISOString(),
       p_note: value.note,
+      p_gender: value.gender || null,
     })
   })
 }

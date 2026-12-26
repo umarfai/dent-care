@@ -24,7 +24,7 @@ const overlaps = (item) => appointments.some((other) => other !== item && overla
 
 // Возвращает ответ с отказом или null, если время свободно и запись добавлена.
 export const addAppointment = (fields) => {
-  const item = { id: crypto.randomUUID(), status: "new", note: "", ...fields }
+  const item = { id: crypto.randomUUID(), status: "new", note: "", gender: null, created_at: new Date().toISOString(), ...fields }
   if (overlaps(item)) return taken
   appointments.push(item)
   return null

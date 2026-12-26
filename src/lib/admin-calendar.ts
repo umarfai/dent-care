@@ -21,6 +21,9 @@ export type Appointment = {
   ends_at: string
   status: BookingStatus
   note: string
+  // Пусто, если не указан: пол спрашивает только администратор.
+  gender: "m" | "f" | null
+  created_at: string
 }
 export type CalendarPage = { appointments: Appointment[]; data: CalendarData }
 
@@ -35,7 +38,7 @@ export const loadAdminCalendar = async (
     loadCalendarData(supabase, doctors, from, to),
     supabase
       .from("bookings")
-      .select("id, name, phone, service, doctor, starts_at, ends_at, status, note")
+      .select("id, name, phone, service, doctor, starts_at, ends_at, status, note, gender, created_at")
       .neq("status", "cancelled")
       .gte("starts_at", `${from}T00:00:00+05:00`)
       .lte("starts_at", `${to}T23:59:59+05:00`)
@@ -57,6 +60,7 @@ export const manualBookingSchema = contactSchema.extend({
   date: z.iso.date(),
   time: timeSchema,
   minutes: z.number().int().min(5).max(480),
+  gender: z.enum(["", "m", "f"]),
   note: z
     .string()
     .max(1000)
