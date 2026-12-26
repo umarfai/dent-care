@@ -236,13 +236,13 @@ test("записать пациента в обход админки нельз�
   }
   const forged = (who: string, time: string) =>
     (original.postData() ?? "").replace(name, who).replace('"09:00"', `"${time}"`)
-  for (const [email, aal] of [
+  for (const [email, method] of [
     [null, ""],
-    [patientEmail, "aal2"],
-    [adminEmail, "aal1"],
+    [patientEmail, "password"],
+    [adminEmail, "otp"],
   ] as const) {
     const context = await browser.newContext()
-    if (email) await forgeSession(context, email, aal)
+    if (email) await forgeSession(context, email, method)
     for (const path of ["/admin/calendar", "/ru"]) {
       await context.request.post(siteUrl + path, { headers, data: forged(`${name} чужой`, "12:00") })
     }

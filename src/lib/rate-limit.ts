@@ -38,12 +38,10 @@ const take = async (key: string): Promise<boolean | null> => {
 export const takeBookingAttempt = async (headers: Headers): Promise<boolean> =>
   (await take(networkOf(clientIp(headers)))) ?? true
 
-// Подбор пароля и кода из приложения: те же 5 попыток за 10 минут, но счёт отдельный от заявок.
+// Подбор пароля администратора: те же 5 попыток за 10 минут, но счёт отдельный от заявок.
 // Если проверка сломалась, вход закрыт: здесь безопасность важнее удобства.
 export const takeLoginAttempt = async (headers: Headers): Promise<boolean> =>
   (await take(`login:${networkOf(clientIp(headers))}`)) ?? false
-
-export const takeCodeAttempt = async (userId: string): Promise<boolean> => (await take(`code:${userId}`)) ?? false
 
 // Код для входа пациента. Считаем и адрес посетителя, и почту: иначе чужой ящик можно завалить письмами.
 export const takeEmailAttempt = async (headers: Headers, email: string): Promise<boolean> =>

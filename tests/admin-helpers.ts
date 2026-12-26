@@ -3,7 +3,7 @@ import { type BrowserContext, expect, type Page } from "@playwright/test"
 import { adminText, bookingsText, loginText } from "@/content/admin"
 
 import { makeSession } from "./mocks/auth.mjs"
-import { adminCode, adminEmail, adminPassword, sitePort } from "./mocks/config.mjs"
+import { adminEmail, adminPassword, sitePort } from "./mocks/config.mjs"
 
 export const siteUrl = `http://localhost:${sitePort}`
 
@@ -14,14 +14,8 @@ export const enterPassword = async (page: Page, email: string, password = adminP
   await page.getByRole("button", { name: loginText.submit }).click()
 }
 
-export const enterCode = async (page: Page, code = adminCode) => {
-  await page.getByLabel(loginText.code).fill(code)
-  await page.getByRole("button", { name: loginText.codeSubmit }).click()
-}
-
 export const signIn = async (page: Page, email = adminEmail) => {
   await enterPassword(page, email)
-  await enterCode(page)
   await expect(page.getByRole("heading", { name: bookingsText.title, exact: true })).toBeVisible()
 }
 
@@ -42,9 +36,9 @@ const forgeCookie = (context: BrowserContext, name: string, path: string, sessio
     },
   ])
 
-export const forgeSession = (context: BrowserContext, email: string, aal: string) =>
-  forgeCookie(context, "dentcare-admin", "/admin", makeSession(email, aal))
+export const forgeSession = (context: BrowserContext, email: string, method: string, lifetime?: number) =>
+  forgeCookie(context, "dentcare-admin", "/admin", makeSession(email, method, lifetime))
 
 // Вход в кабинет без письма. method: otp - код из письма, password - аккаунт с паролем в обход сайта.
 export const forgePatient = (context: BrowserContext, email: string, method = "otp") =>
-  forgeCookie(context, "dentcare-patient", "/", makeSession(email, "aal1", 3600, method))
+  forgeCookie(context, "dentcare-patient", "/", makeSession(email, method))

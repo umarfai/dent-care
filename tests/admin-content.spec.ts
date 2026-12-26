@@ -39,11 +39,11 @@ test("гость и обычный пользователь не видят ра
     await page.goto(path)
     await expect(page, path).toHaveURL("/admin/login")
   }
-  for (const [email, aal] of [
-    [patientEmail, "aal2"],
-    [adminEmail, "aal1"],
+  for (const [email, method] of [
+    [patientEmail, "password"],
+    [adminEmail, "otp"],
   ]) {
-    await forgeSession(context, email, aal)
+    await forgeSession(context, email, method)
     for (const path of paths) {
       expect(await (await context.request.get(path)).text(), path).not.toContain(text.save)
     }
@@ -268,13 +268,13 @@ test("сохранить контент в обход страницы нель�
     origin: siteUrl,
   }
   const forged = (value: string) => (original.postData() ?? "").replace(name, value)
-  for (const [email, aal] of [
+  for (const [email, method] of [
     [null, ""],
-    [patientEmail, "aal2"],
-    [adminEmail, "aal1"],
+    [patientEmail, "password"],
+    [adminEmail, "otp"],
   ] as const) {
     const context = await browser.newContext()
-    if (email) await forgeSession(context, email, aal)
+    if (email) await forgeSession(context, email, method)
     for (const path of ["/admin/reviews/new", "/admin/login", "/ru"]) {
       await context.request.post(siteUrl + path, { headers, data: forged(`${name} чужой`) })
     }

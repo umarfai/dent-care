@@ -42,7 +42,7 @@ const as = async <T>(role: string, aal: string, sql: string, params: unknown[] =
   }
 }
 const asSite = <T>(sql: string, params?: unknown[]) => as<T>("service_role", "", sql, params)
-const asAdmin = <T>(sql: string, params?: unknown[]) => as<T>("authenticated", "aal2", sql, params)
+const asAdmin = <T>(sql: string, params?: unknown[]) => as<T>("authenticated", "aal1", sql, params, adminId, "password")
 
 const patientA = "00000000-0000-4000-8000-00000000000a"
 const patientB = "00000000-0000-4000-8000-00000000000b"
@@ -130,7 +130,7 @@ test("ручная запись, расписание и отпуск попад
   expect(list.filter((row) => row.doctor === doctor).length).toBeGreaterThan(0)
 })
 
-test("без второго фактора и гостю календарь недоступен", async () => {
+test("гостю и администратору, вошедшему не по паролю, календарь недоступен", async () => {
   const denied = { code: "42501" }
   const create = `select public.admin_create_booking('Тест', '+77010000000', null, '${doctor}', now(), now() + interval '1 hour', '')`
   for (const [role, aal] of [
@@ -146,6 +146,12 @@ test("без второго фактора и гостю календарь не
   await expect(as("anon", "", "select * from public.doctor_hours")).rejects.toMatchObject(denied)
   expect(await as("authenticated", "aal1", "select * from public.doctor_hours")).toEqual([])
   expect(await as("authenticated", "aal1", "select * from public.bookings")).toEqual([])
+  // Код из письма открывает кабинет пациента, но не админку. Пароль без роли администратора тоже ничего не даёт.
+  const isAdmin = async (sub: string, method: string) =>
+    (await as<{ ok: boolean }>("authenticated", "aal1", "select public.is_admin() as ok", [], sub, method))[0].ok
+  expect(await isAdmin(adminId, "password")).toBe(true)
+  expect(await isAdmin(adminId, "otp")).toBe(false)
+  expect(await isAdmin(patientB, "password")).toBe(false)
 })
 
 // Запись пациента через столько-то часов. Возвращает id.

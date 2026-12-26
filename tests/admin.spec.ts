@@ -2,15 +2,13 @@ import { expect, type Page, type Request, test } from "@playwright/test"
 
 import { bookingsText, loginText, statusLabels } from "@/content/admin"
 
-import { enterCode, enterPassword, forgeSession, openMenu, signIn, siteUrl } from "./admin-helpers"
+import { enterPassword, forgeSession, openMenu, signIn, siteUrl } from "./admin-helpers"
 import { collectErrors, pickOption } from "./helpers"
 import {
   adminEmail,
   adminPassword,
-  expiringAdminEmail,
   limitedIp,
   mockUrl,
-  newAdminEmail,
   patientEmail,
 } from "./mocks/config.mjs"
 
@@ -46,12 +44,12 @@ test("неверный пароль и обычный пользователь �
   }
 })
 
-for (const [who, email, aal] of [
-  ["обычный пользователь", patientEmail, "aal2"],
-  ["администратор без второго фактора", adminEmail, "aal1"],
+for (const [who, email, method] of [
+  ["обычный пользователь", patientEmail, "password"],
+  ["администратор, вошедший по коду из письма,", adminEmail, "otp"],
 ]) {
   test(`${who} не видит заявки`, async ({ page, context }) => {
-    await forgeSession(context, email, aal)
+    await forgeSession(context, email, method)
     // Ответ сервера целиком: данных не должно быть и в скрытой части страницы.
     const response = await context.request.get("/admin")
     expect(await response.text()).not.toContain(patientName)
@@ -61,12 +59,9 @@ for (const [who, email, aal] of [
   })
 }
 
-test("вход с кодом, неверный код и выход", async ({ page, context }) => {
+test("вход по почте и паролю и выход", async ({ page, context }) => {
   const errors = collectErrors(page)
   await enterPassword(page, adminEmail)
-  await enterCode(page, "000000")
-  await expect(page.getByText(loginText.errors.wrongCode)).toBeVisible()
-  await enterCode(page)
   await expect(card(page, patientName)).toBeVisible()
 
   const cookie = (await context.cookies(`${siteUrl}/admin`)).find(({ name }) => name.startsWith("dentcare"))
@@ -83,23 +78,12 @@ test("вход с кодом, неверный код и выход", async ({ p
   expect(errors).toEqual([])
 })
 
-test("при первом входе подключается второй фактор", async ({ page }) => {
-  await enterPassword(page, newAdminEmail)
-  await page.getByRole("button", { name: loginText.enrollStart }).click()
-
-  const qrCode = page.getByRole("img", { name: loginText.qrAlt })
-  await expect(qrCode).toBeVisible()
-  // Картинка действительно загрузилась, её не закрыла политика безопасности.
-  await expect.poll(() => qrCode.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
-  await enterCode(page)
-  await expect(card(page, patientName)).toBeVisible()
-})
-
 test("вход продлевается сам", async ({ page, context }) => {
-  await signIn(page, expiringAdminEmail)
+  // Меньше 90 секунд до конца: библиотека продлит вход при следующем запросе.
+  await forgeSession(context, adminEmail, "password", 30)
   const session = async () => (await context.cookies(`${siteUrl}/admin`)).map(({ value }) => value).join()
   const before = await session()
-  await page.reload()
+  await page.goto("/admin")
 
   await expect(card(page, patientName)).toBeVisible()
   expect(await session()).not.toBe(before)
@@ -154,13 +138,13 @@ test("действия админки нельзя вызвать в обход 
   const body = original.postData() ?? ""
   expect(body).toContain(note)
 
-  for (const [email, aal] of [
+  for (const [email, method] of [
     [null, ""],
-    [patientEmail, "aal2"],
-    [adminEmail, "aal1"],
+    [patientEmail, "password"],
+    [adminEmail, "otp"],
   ] as const) {
     const context = await browser.newContext()
-    if (email) await forgeSession(context, email, aal)
+    if (email) await forgeSession(context, email, method)
     for (const path of ["/admin", "/admin/login", "/ru"]) {
       const response = await context.request.post(siteUrl + path, {
         headers: { "next-action": action, "content-type": "text/plain;charset=UTF-8", origin: siteUrl },

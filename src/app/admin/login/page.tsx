@@ -1,18 +1,13 @@
 import { redirect } from "next/navigation"
 import { Suspense } from "react"
 
-import { CodeForm, EnrollForm, PasswordForm } from "@/components/admin/LoginForms"
+import { PasswordForm } from "@/components/admin/PasswordForm"
 import { adminText } from "@/content/admin"
-import { getAdminSession } from "@/lib/admin-auth"
+import { requireAdmin } from "@/lib/admin-auth"
 
 async function LoginStep() {
-  const session = await getAdminSession()
-  if (!session) return <PasswordForm />
-  if (session.confirmed) redirect("/admin")
-
-  const { data, error } = await session.supabase.auth.mfa.listFactors()
-  if (error) throw new Error("Второй фактор не проверен")
-  return data.totp.length > 0 ? <CodeForm /> : <EnrollForm />
+  if (await requireAdmin()) redirect("/admin")
+  return <PasswordForm />
 }
 
 export default function LoginPage() {

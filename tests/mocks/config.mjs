@@ -15,13 +15,7 @@ export const hangingName = "Зависшая База"
 
 // Вход в админку.
 export const adminPassword = "correct-password"
-export const adminCode = "123456"
-// Администратор с подключённым вторым фактором.
 export const adminEmail = "admin@example.com"
-// Администратор, который входит впервые: второго фактора ещё нет.
-export const newAdminEmail = "new-admin@example.com"
-// Администратор, у которого вход истекает сразу: проверяем продление.
-export const expiringAdminEmail = "expiring@example.com"
 // Обычный пользователь: пароль верный, но в таблице admins его нет.
 export const patientEmail = "patient@example.com"
 // Код из письма для входа в кабинет: подходит к любой почте.

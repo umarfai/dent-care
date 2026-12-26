@@ -4,25 +4,23 @@ import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { z } from "zod"
 
-import { getAdminSession, requireAdmin } from "@/lib/admin-auth"
+import { requireAdmin } from "@/lib/admin-auth"
 import { type BookingPage, listBookings } from "@/lib/admin-bookings"
 import { type BookingFilters, bookingFiltersSchema, type BookingUpdate, bookingUpdateSchema } from "@/lib/admin-validation"
 import { overlapCode } from "@/lib/bookings"
 import { createCookieClient } from "@/lib/cookie-client"
-import { takeCodeAttempt, takeLoginAttempt } from "@/lib/rate-limit"
+import { takeLoginAttempt } from "@/lib/rate-limit"
 
-export type LoginError = "wrong" | "limited" | "wrongCode" | "failed" | null
-export type EnrollState = { qrCode: string; secret: string } | "failed" | null
+export type LoginError = "wrong" | "limited" | "failed" | null
 // busy - на это время у врача уже есть другая запись.
 export type ActionError = "denied" | "failed" | "busy"
 
 const credentialsSchema = z.object({ email: z.email().max(200), password: z.string().min(1).max(200) })
-const codeSchema = z.string().transform((value) => value.replace(/\s/g, "")).pipe(z.string().regex(/^\d{6}$/))
 
 const logError = (text: string, error: unknown) =>
   console.error(text, error instanceof Error ? error.message : "неизвестная ошибка")
 
-// Шаг 1: почта и пароль.
+// Вход по почте и паролю.
 export async function signIn(_: LoginError, form: FormData): Promise<LoginError> {
   const parsed = credentialsSchema.safeParse({ email: form.get("email"), password: form.get("password") })
   if (!parsed.success) return "wrong"
@@ -46,51 +44,6 @@ export async function signIn(_: LoginError, form: FormData): Promise<LoginError>
     }
   } catch (error) {
     logError("Вход не выполнен:", error)
-    return "failed"
-  }
-  redirect("/admin/login")
-}
-
-// Шаг 2 при первом входе: QR-код для приложения с кодами.
-// Если второй фактор уже подключён, Supabase не даст добавить новый без кода от старого.
-export async function startEnroll(): Promise<EnrollState> {
-  try {
-    const session = await getAdminSession()
-    if (!session) return "failed"
-    const { mfa } = session.supabase.auth
-
-    const { data: factors, error: listError } = await mfa.listFactors()
-    if (listError || factors.totp.length > 0) return "failed"
-    // Остатки прерванной настройки мешают начать заново.
-    for (const factor of factors.all) await mfa.unenroll({ factorId: factor.id })
-
-    const { data, error } = await mfa.enroll({ factorType: "totp", issuer: "Dent Care" })
-    return error ? "failed" : { qrCode: data.totp.qr_code, secret: data.totp.secret }
-  } catch (error) {
-    logError("Второй фактор не создан:", error)
-    return "failed"
-  }
-}
-
-// Шаг 3: шестизначный код из приложения.
-export async function verifyCode(_: LoginError, form: FormData): Promise<LoginError> {
-  const code = codeSchema.safeParse(form.get("code"))
-  if (!code.success) return "wrongCode"
-
-  try {
-    const session = await getAdminSession()
-    if (!session) return "failed"
-    if (!(await takeCodeAttempt(session.userId))) return "limited"
-
-    const { mfa } = session.supabase.auth
-    const { data: factors } = await mfa.listFactors()
-    const factor = factors?.totp[0] ?? factors?.all.find((item) => item.factor_type === "totp")
-    if (!factor) return "failed"
-
-    const { error } = await mfa.challengeAndVerify({ factorId: factor.id, code: code.data })
-    if (error) return error.status && error.status < 500 ? "wrongCode" : "failed"
-  } catch (error) {
-    logError("Код не проверен:", error)
     return "failed"
   }
   redirect("/admin")
